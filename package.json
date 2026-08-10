@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@iconify/react": "^6.0.2",
+    "framer-motion": "^12.40.0",
     "next": "16.2.9",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-typed": "^2.0.12",
+    "theme-toggles": "^4.10.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

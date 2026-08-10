@@ -5,6 +5,16 @@
   --foreground: #171717;
 }
 
+html[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+html[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -12,15 +22,64 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Responsive typography */
+h1 {
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.75rem; /* ~28px */
+  }
+  body {
+    font-size: 0.9rem;
+  }
+}
+
+/* Tablet */
+@media (min-width: 641px) and (max-width: 1024px) {
+  h1 {
+    font-size: 2.25rem; /* ~36px */
+  }
+  body {
+    font-size: 1rem;
+  }
+}
+
+/* Laptop/Desktop */
+@media (min-width: 1025px) {
+  h1 {
+    font-size: 3rem; /* ~48px */
+  }
+  body {
+    font-size: 1.125rem;
+  }
 }
