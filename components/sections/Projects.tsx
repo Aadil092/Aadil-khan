@@ -24,12 +24,12 @@ function ProjectCard({
 }) {
   return (
     <div
-      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 hover:border-indigo-400
-                  p-6 backdrop-blur transition hover:shadow-lg dark:border-white/10"
+className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 hover:border-indigo-400
+                  p-4 sm:p-6 backdrop-blur transition hover:shadow-lg dark:border-white/10"
       aria-label={title}
     >
       {/* Project image */}
-      <div className="relative h-70 w-full overflow-hidden rounded-2xl mb-4">
+      <div className="relative h-48 w-full overflow-hidden rounded-2xl mb-4 sm:h-60 md:h-70">
         <Image
           src={image}
           alt={title}
@@ -65,8 +65,8 @@ function ProjectCard({
           ))}
         </div>
 
-        {/* Buttons */}
-        <div className="mt-6 flex gap-3">
+{/* Buttons */}
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a
             href={href}
             target="_blank"
@@ -136,7 +136,7 @@ export default function Projects() {
     >
       <Container className="px-0">
         <h1 className="text-3xl md:text-4xl font-bold mb-8 ">
-          My <span className="text-indigo-600 dark:text-indigo-400">Projects</span>
+          My <span className="bg-linear-to-r from-emerald-400 to-cyan-500 bg-clip-text text-transparent">Projects</span>
         </h1>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">

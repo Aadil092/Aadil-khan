@@ -1,9 +1,9 @@
-# TODO - Dark/Light mode toggle
+# TODO - Responsive (Mobile / Tablet / Laptop) improvements
 
-- [x] Locate current theme toggle implementation (ThemeToggle.tsx)
-- [ ] Add CSS variables for both light and dark themes using `html[data-theme="..."]`
-- [ ] Update globals.css so background/text + scrollbar adapt to theme
-- [ ] Update core UI components (Section, Badge, Button) to use CSS vars instead of hardcoded Tailwind dark styles
-- [ ] Update sections (Navbar/Hero/Projects/Skills/Experience/Contact/Footer) where needed for readability
-- [ ] Run `npm run lint` and `npm run build` (if available) and verify toggle works
-
+- [x] Hero.tsx - responsive headings, buttons, grid gap, profile image size
+- [x] Skills.tsx - responsive heading, icon boxes, card padding
+- [x] Projects.tsx - responsive image height, card padding, button stacking
+- [x] Contact.tsx - responsive card/form padding, button stacking
+- [x] Footer.tsx - mobile centering, stacking + laptop layout
+- [x] Navbar.tsx - responsive brand, logo, mobile menu with theme toggle
+- [ ] Run `npm run lint` and `npm run build` to verify

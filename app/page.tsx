@@ -5,19 +5,24 @@ import Projects from "@/components/sections/Projects";
 import Experience from "@/components/sections/Experience";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 
 export default function Home() {
   return (
+    <>
+    <LoadingScreen/>
     <div className="min-h-screen mt-5">
       <Navbar />
-      <main className="pt-25px">
+      <main className="pt-30px">
         <Hero />
         <Skills />
         <Projects />
         <Contact />
+        <Footer />
       </main>
     
     </div>
+    </>
   );
 }
 
