@@ -7,11 +7,33 @@ import { AnimatePresence, motion } from "framer-motion";
 export default function LoadingScreen() {
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [time, setTime] = useState("");
 
+  // Current clock
   useEffect(() => {
-    const duration = 2500;
-    const intervalTime = 20;
-    const increment = 100 / (duration / intervalTime);
+    const updateClock = () => {
+      setTime(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
+    };
+
+    updateClock();
+
+    const clock = setInterval(updateClock, 1000);
+
+    return () => clearInterval(clock);
+  }, []);
+
+  // Loading progress
+  useEffect(() => {
+    const duration = 2800;
+    const intervalTime = 25;
+    const totalSteps = duration / intervalTime;
+    const increment = 100 / totalSteps;
 
     const interval = setInterval(() => {
       setProgress((prev) => {
@@ -32,6 +54,19 @@ export default function LoadingScreen() {
     return () => clearInterval(interval);
   }, []);
 
+  const percentage = Math.round(progress);
+
+  const loadingText =
+    percentage < 25
+      ? "INITIALIZING"
+      : percentage < 50
+      ? "LOADING ASSETS"
+      : percentage < 75
+      ? "BUILDING EXPERIENCE"
+      : percentage < 100
+      ? "ALMOST READY"
+      : "WELCOME";
+
   return (
     <AnimatePresence mode="wait">
       {loading && (
@@ -39,11 +74,11 @@ export default function LoadingScreen() {
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            scale: 1.08,
-            filter: "blur(12px)",
+            scale: 1.04,
+            filter: "blur(10px)",
           }}
           transition={{
-            duration: 1.9,
+            duration: 0.8,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="
@@ -51,18 +86,19 @@ export default function LoadingScreen() {
             flex items-center justify-center
             overflow-hidden
             bg-[#020617]
+            text-white
           "
         >
           {/* ================= BACKGROUND ================= */}
 
           <div className="absolute inset-0 overflow-hidden">
 
-            {/* Main Glow */}
+            {/* Main glow */}
 
             <motion.div
               animate={{
-                scale: [1, 1.25, 1],
-                opacity: [0.12, 0.22, 0.12],
+                scale: [1, 1.2, 1],
+                opacity: [0.08, 0.18, 0.08],
               }}
               transition={{
                 duration: 5,
@@ -75,38 +111,17 @@ export default function LoadingScreen() {
                 -translate-x-1/2
                 -translate-y-1/2
                 rounded-full
-                bg-emerald-500
-                blur-[150px]
+                bg-cyan-500
+                blur-[160px]
               "
             />
 
-            {/* Cyan Glow */}
+            {/* Cyan glow */}
 
             <motion.div
               animate={{
                 x: [0, 100, 0],
-                y: [0, -60, 0],
-              }}
-              transition={{
-                duration: 7,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="
-                absolute left-[10%] top-[15%]
-                h-64 w-64
-                rounded-full
-                bg-cyan-500/10
-                blur-[100px]
-              "
-            />
-
-            {/* Purple Glow */}
-
-            <motion.div
-              animate={{
-                x: [0, -80, 0],
-                y: [0, 60, 0],
+                y: [0, -80, 0],
               }}
               transition={{
                 duration: 8,
@@ -114,8 +129,29 @@ export default function LoadingScreen() {
                 ease: "easeInOut",
               }}
               className="
-                absolute bottom-[10%] right-[10%]
+                absolute left-[5%] top-[15%]
                 h-72 w-72
+                rounded-full
+                bg-cyan-500/10
+                blur-[110px]
+              "
+            />
+
+            {/* Purple glow */}
+
+            <motion.div
+              animate={{
+                x: [0, -100, 0],
+                y: [0, 80, 0],
+              }}
+              transition={{
+                duration: 9,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="
+                absolute bottom-[5%] right-[5%]
+                h-80 w-80
                 rounded-full
                 bg-purple-500/10
                 blur-[120px]
@@ -128,19 +164,19 @@ export default function LoadingScreen() {
               className="
                 absolute inset-0
                 opacity-[0.035]
-                [background-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)]
-                [background-size:50px_50px]
+                [bg-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)]
+                [bg-size:45px_45px]
               "
             />
 
-            {/* Moving Light */}
+            {/* Moving scan light */}
 
             <motion.div
               animate={{
-                y: ["-100%", "200%"],
+                y: ["-120%", "220%"],
               }}
               transition={{
-                duration: 5,
+                duration: 6,
                 repeat: Infinity,
                 ease: "linear",
               }}
@@ -149,7 +185,7 @@ export default function LoadingScreen() {
                 h-40 w-full
                 bg-linear-to-b
                 from-transparent
-                via-emerald-400/[0.03]
+                via-cyan-400/[0.04]
                 to-transparent
                 blur-2xl
               "
@@ -158,18 +194,41 @@ export default function LoadingScreen() {
 
           {/* ================= CONTENT ================= */}
 
-          <div className="relative z-10 flex w-full max-w-md flex-col items-center px-6">
+          <div className="relative z-10 flex w-full max-w-lg flex-col items-center px-6">
 
-            {/* Animated Logo */}
+            {/* Developer Label */}
 
-            <div className="relative flex h-32 w-32 items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: -15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="
+                mb-8
+                flex items-center gap-3
+                font-mono
+                text-[10px]
+                uppercase
+                tracking-[0.4em]
+                text-white/40
+              "
+            >
+              <span className="h-px w-8 bg-cyan-400/50" />
 
-              {/* Outer Ring */}
+              PORTFOLIO
+
+              <span className="h-px w-8 bg-purple-400/50" />
+            </motion.div>
+
+            {/* ================= CIRCULAR LOADER ================= */}
+
+            <div className="relative flex h-48 w-48 items-center justify-center">
+
+              {/* Outer rotating ring */}
 
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{
-                  duration: 8,
+                  duration: 5,
                   repeat: Infinity,
                   ease: "linear",
                 }}
@@ -178,93 +237,127 @@ export default function LoadingScreen() {
                   rounded-full
                   border
                   border-transparent
-                  border-t-emerald-400
-                  border-r-cyan-400
+                  border-t-cyan-400
+                  border-r-blue-500
                 "
               />
 
-              {/* Second Ring */}
+              {/* Second rotating ring */}
 
               <motion.div
                 animate={{ rotate: -360 }}
                 transition={{
-                  duration: 12,
+                  duration: 8,
                   repeat: Infinity,
                   ease: "linear",
                 }}
                 className="
-                  absolute inset-3
+                  absolute inset-4
                   rounded-full
                   border
                   border-transparent
-                  border-b-cyan-400/70
-                  border-l-purple-500/70
+                  border-b-purple-500
+                  border-l-cyan-400
                 "
               />
 
-              {/* Glow */}
+              {/* Progress circle */}
+
+              <svg
+                className="absolute inset-5 h-[calc(100%-40px)] w-[calc(100%-40px)] -rotate-90"
+                viewBox="0 0 100 100"
+              >
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.05)"
+                  strokeWidth="2"
+                />
+
+                <motion.circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="url(#progressGradient)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="282.7"
+                  animate={{
+                    strokeDashoffset:
+                      282.7 - (282.7 * progress) / 100,
+                  }}
+                  transition={{
+                    duration: 0.15,
+                    ease: "linear",
+                  }}
+                />
+
+                <defs>
+                  <linearGradient
+                    id="progressGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor="#22d3ee" />
+                    <stop offset="50%" stopColor="#3b82f6" />
+                    <stop offset="100%" stopColor="#a855f7" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              {/* Center */}
 
               <motion.div
                 animate={{
-                  scale: [0.9, 1.15, 0.9],
-                  opacity: [0.4, 0.8, 0.4],
+                  scale: [1, 1.04, 1],
                 }}
                 transition={{
-                  duration: 2.5,
+                  duration: 2,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
                 className="
-                  absolute
-                  h-20 w-20
-                  rounded-full
-                  bg-emerald-400/20
-                  blur-2xl
-                "
-              />
-
-              {/* Logo */}
-
-              <motion.div
-                animate={{
-                  boxShadow: [
-                    "0 0 20px rgba(52,211,153,0.15)",
-                    "0 0 50px rgba(34,211,238,0.30)",
-                    "0 0 20px rgba(52,211,153,0.15)",
-                  ],
-                }}
-                transition={{
-                  duration: 2.5,
-                  repeat: Infinity,
-                }}
-                className="
                   relative
-                  flex h-20 w-20
-                  items-center justify-center
-                  rounded-3xl
-                  border border-white/15
-                  bg-white/[0.07]
-                  backdrop-blur-2xl
+                  flex h-28 w-28
+                  flex-col
+                  items-center
+                  justify-center
+                  rounded-full
+                  border border-white/10
+                  bg-white/[0.04]
+                  backdrop-blur-xl
+                  shadow-[0_0_60px_rgba(34,211,238,0.12)]
                 "
               >
                 <span
                   className="
                     bg-linear-to-r
-                    from-emerald-400
-                    via-teal-400
-                    to-cyan-400
+                    from-cyan-400
+                    via-blue-400
+                    to-purple-500
                     bg-clip-text
+                    font-mono
                     text-4xl
                     font-black
+                    tabular-nums
                     text-transparent
                   "
                 >
-                  A
+                  {percentage}
+                </span>
+
+                <span className="font-mono text-[9px] tracking-[0.3em] text-white/40">
+                  PERCENT
                 </span>
               </motion.div>
             </div>
 
-            {/* Name */}
+            {/* ================= NAME ================= */}
 
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -275,138 +368,183 @@ export default function LoadingScreen() {
               }}
               className="
                 mt-8
-                bg-linear-to-r
-                from-emerald-400
-                via-teal-400
-                to-cyan-400
-                bg-clip-text
+                font-sans
                 text-3xl
                 font-black
                 tracking-tight
-                text-transparent
                 sm:text-4xl
               "
             >
-              Aadil.Dev
+              <span className="text-white">Aadil</span>{" "}
+              <span
+                className="
+                  bg-linear-to-r
+                  from-cyan-400
+                  via-blue-400
+                  to-purple-500
+                  bg-clip-text
+                  text-transparent
+                "
+              >
+                Dev
+              </span>
             </motion.h1>
 
-            {/* Developer Text */}
+            {/* Developer */}
 
-            <motion.div
+            <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="mt-2 flex items-center gap-3"
-            >
-              <span className="h-px w-8 bg-emerald-400/40" />
-
-              <span className="text-xs font-medium uppercase tracking-[0.3em] text-white/40">
-                Full Stack Developer
-              </span>
-
-              <span className="h-px w-8 bg-cyan-400/40" />
-            </motion.div>
-
-            {/* Percentage */}
-
-            <div className="mt-10 flex items-baseline">
-              <motion.span
-                className="
-                  bg-linear-to-r
-                  from-emerald-400
-                  via-teal-400
-                  to-cyan-400
-                  bg-clip-text
-                  text-6xl
-                  font-black
-                  tabular-nums
-                  text-transparent
-                  sm:text-7xl
-                "
-              >
-                {Math.round(progress)}
-              </motion.span>
-
-              <span className="ml-1 text-xl font-bold text-emerald-400">
-                %
-              </span>
-            </div>
-
-            {/* Progress Bar */}
-
-            <div
+              transition={{ delay: 0.45 }}
               className="
-                relative mt-6
-                h-2
-                w-full
-                overflow-hidden
-                rounded-full
-                border border-white/10
-                bg-white/[0.04]
-                shadow-inner
-              "
-            >
-              <motion.div
-                className="
-                  relative
-                  h-full
-                  rounded-full
-                  bg-linear-to-r
-                  from-emerald-400
-                  via-teal-400
-                  to-cyan-400
-                  shadow-[0_0_25px_rgba(52,211,153,0.55)]
-                "
-                style={{
-                  width: `${progress}%`,
-                }}
-              >
-                {/* Shimmer */}
-
-                <motion.div
-                  animate={{
-                    x: ["-100%", "300%"],
-                  }}
-                  transition={{
-                    duration: 1.2,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                  className="
-                    absolute inset-y-0
-                    w-20
-                    bg-white/40
-                    blur-md
-                  "
-                />
-              </motion.div>
-            </div>
-
-            {/* Status */}
-
-            <motion.div
-              key={progress >= 100 ? "ready" : "loading"}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="
-                mt-5
-                text-xs
-                font-semibold
+                mt-2
+                font-mono
+                text-[10px]
+                font-medium
                 uppercase
                 tracking-[0.35em]
                 text-white/35
               "
             >
-              {progress >= 100 ? "Welcome" : "Initializing Portfolio"}
-            </motion.div>
+              Full Stack Developer
+            </motion.p>
+
+            {/* ================= STATUS ================= */}
+
+            <div className="mt-10 w-full">
+
+              <div className="mb-3 flex items-center justify-between">
+
+                <motion.span
+                  key={loadingText}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="
+                    font-mono
+                    text-[10px]
+                    font-bold
+                    uppercase
+                    tracking-[0.25em]
+                    text-white/50
+                  "
+                >
+                  {loadingText}
+                </motion.span>
+
+                <span className="font-mono text-[10px] text-white/30">
+                  {percentage.toString().padStart(3, "0")}%
+                </span>
+
+              </div>
+
+              {/* Progress bar */}
+
+              <div
+                className="
+                  relative
+                  h-1.5
+                  w-full
+                  overflow-hidden
+                  rounded-full
+                  bg-white/[0.06]
+                "
+              >
+                <motion.div
+                  className="
+                    relative
+                    h-full
+                    rounded-full
+                    bg-linear-to-r
+                    from-cyan-400
+                    via-blue-500
+                    to-purple-500
+                    shadow-[0_0_20px_rgba(34,211,238,0.5)]
+                  "
+                  style={{
+                    width: `${progress}%`,
+                  }}
+                >
+
+                  {/* Moving shine */}
+
+                  <motion.div
+                    animate={{
+                      x: ["-100%", "500%"],
+                    }}
+                    transition={{
+                      duration: 1.3,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="
+                      absolute
+                      inset-y-0
+                      w-16
+                      bg-white/60
+                      blur-md
+                    "
+                  />
+
+                </motion.div>
+              </div>
+            </div>
+
+            {/* ================= FOOTER ================= */}
+
+            <div className="mt-7 flex w-full items-center justify-between">
+
+              {/* Status */}
+
+              <div className="flex items-center gap-2">
+
+                <motion.span
+                  animate={{
+                    opacity: [0.3, 1, 0.3],
+                  }}
+                  transition={{
+                    duration: 1.2,
+                    repeat: Infinity,
+                  }}
+                  className="
+                    h-1.5
+                    w-1.5
+                    rounded-full
+                    bg-emerald-400
+                    shadow-[0_0_10px_#34d399]
+                  "
+                />
+
+                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/30">
+                  System Online
+                </span>
+
+              </div>
+
+              {/* Current Time */}
+
+              <div className="font-mono text-[10px] tabular-nums text-white/30">
+                {time}
+              </div>
+            </div>
 
             {/* Bottom Accent */}
 
-            <div className="mt-8 flex items-center gap-2">
-              <span className="h-1 w-1 rounded-full bg-emerald-400" />
-              <span className="h-1 w-8 rounded-full bg-emerald-400/30" />
-              <span className="h-1 w-1 rounded-full bg-cyan-400" />
-            </div>
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: 100 }}
+              transition={{
+                delay: 0.6,
+                duration: 0.8,
+              }}
+              className="
+                mt-8
+                h-px
+                bg-linear-to-r
+                from-transparent
+                via-cyan-400
+                to-transparent
+              "
+            />
           </div>
         </motion.div>
       )}

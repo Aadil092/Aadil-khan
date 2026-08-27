@@ -70,43 +70,33 @@ const skills = [
 ];
 
 export default function Skills() {
-  const [isPlaying, setIsPlaying] = useState(true);
-  const controlsRow1 = useAnimationControls();
-  const controlsRow2 = useAnimationControls();
-  const controlsDesktop = useAnimationControls();
+ const controls = useAnimationControls();
 
-  const startAnimations = useCallback(() => {
-    controlsRow1.start({
-      x: ["0%", "-50%"],
-      transition: { repeat: Infinity, duration: 20, ease: "linear" },
-    });
-    controlsRow2.start({
-      x: ["-50%", "0%"],
-      transition: { repeat: Infinity, duration: 20, ease: "linear" },
-    });
-    controlsDesktop.start({
-      x: ["0%", "-50%"],
-      transition: { repeat: Infinity, duration: 30, ease: "linear" },
-    });
-  }, [controlsRow1, controlsRow2, controlsDesktop]);
+useEffect(() => {
+  controls.start({
+    x: ["0%", "-50%"],
+    transition: {
+      duration: 28,
+      repeat: Infinity,
+      ease: "linear",
+    },
+  });
+}, [controls]);
 
-  const stopAnimations = useCallback(() => {
-    controlsRow1.stop();
-    controlsRow2.stop();
-    controlsDesktop.stop();
-  }, [controlsRow1, controlsRow2, controlsDesktop]);
+const pauseSliding = () => {
+  controls.stop();
+};
 
-  useEffect(() => {
-    if (isPlaying) {
-      startAnimations();
-    } else {
-      stopAnimations();
-    }
-  }, [isPlaying, startAnimations, stopAnimations]);
-
-  const togglePlay = () => {
-    setIsPlaying((prev) => !prev);
-  };
+const resumeSliding = () => {
+  controls.start({
+    x: ["0%", "-50%"],
+    transition: {
+      duration: 28,
+      repeat: Infinity,
+      ease: "linear",
+    },
+  });
+}; 
 
   return (
     <Section id="skills" className="relative overflow-hidden py-24">
@@ -123,7 +113,7 @@ export default function Skills() {
           viewport={{ once: true }}
           className="mb-16 text-center"
         >
-          <h1 className="bg-linear-to-r from-cyan-400 via-blue-400 to-purple-500 bg-clip-text text-2xl font-bold text-transparent">
+          <h1 className="bg-linear-to-r from-emerald-400 via-teal-400 to-blue-600 bg-clip-text text-2xl font-bold text-transparent">
             MY SKILLS
           </h1>
 
@@ -137,89 +127,138 @@ export default function Skills() {
           </p>
         </motion.div>
 
-        {/* Play / Pause Button */}
-        <div className="mb-6 flex justify-end">
-          <button
-            onClick={togglePlay}
-            className="flex items-center gap-2 rounded-full border border-cyan-400/30 bg-slate-900/80 px-5 py-2 text-sm font-semibold text-cyan-400 backdrop-blur transition-all duration-300 hover:border-cyan-400 hover:bg-cyan-500 hover:text-white"
-          >
-            {isPlaying ? "⏸ Pause" : "▶ Play"}
-          </button>
-        </div>
+    
+{/* ================= SKILL BALLS ================= */}
+{/* Sliding Skill Balls */}
+<div className="relative mx-auto mt-8 w-full max-w-6xl overflow-hidden px-4">
+  <motion.div
+    className="flex w-max gap-8 py-12 sm:gap-10 md:gap-12"
+    animate={controls}
+    transition={{
+      duration: 28,
+      repeat: Infinity,
+      ease: "linear",
+    }}
+  >
+    {[...skills, ...skills].map((skill, index) => (
+      <motion.button
+       onMouseEnter={pauseSliding}
+       onMouseLeave={resumeSliding}
+        key={`${skill.title}-${index}`}
+        type="button"
+        
+        className="
+          group relative flex h-20 w-20 shrink-0
+          items-center justify-center
+          rounded-full
+          border border-slate-300/70
+          bg-white/10
+          shadow-lg
+          backdrop-blur-xl
+          transition-all duration-300
 
-        {/* Mobile & Tablet */}
-        <div className="space-y-5 overflow-hidden lg:hidden">
-          {/* Row 1 */}
-          <motion.div className="flex w-max gap-4" animate={controlsRow1}>
-            {[...skills, ...skills].map((skill, index) => (
-              <div
-                key={`row1-${index}`}
-                className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-slate-300 px-4 py-3 shadow-md transition-all duration-500 hover:-translate-y-2 hover:scale-105 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/20"
-              >
-                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-linear-to-r from-cyan-500/10 via-transparent to-blue-500/10" />
+          hover:shadow-[0_0_40px_rgba(34,211,238,0.45)]
 
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-xl transition-all duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:from-cyan-500 group-hover:to-blue-600 dark:from-slate-700 dark:to-slate-700">
-                  <Icon
-                    icon={skill.icon}
-                    className="text-3xl transition-transform duration-500 group-hover:scale-125"
-                  />
-                </div>
+          sm:h-22 sm:w-22
+          md:h-24 md:w-24
 
-                <span className="relative font-semibold  transition-colors duration-300 group-hover:text-cyan-500 ">
-                  {skill.title}
-                </span>
-              </div>
-            ))}
-          </motion.div>
+          dark:border-white/10
+          dark:bg-white/5
+        "
+        title={skill.title}
+      >
+        {/* Outer Glow */}
+        <span
+          className={`
+            absolute inset-1
+            rounded-full
+            bg-linear-to-br
+            ${skill.color}
+            opacity-10
+            blur-md
+            transition-all duration-500
+            group-hover:opacity-50
+            group-hover:blur-lg
+          `}
+        />
 
-          {/* Row 2 */}
-          <motion.div className="flex w-max gap-4" animate={controlsRow2}>
-            {[...skills, ...skills].map((skill, index) => (
-              <div
-                key={`row2-${index}`}
-                className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-slate-300 px-4 py-3 shadow-md transition-all duration-500 hover:-translate-y-2 hover:scale-105 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/20"
-              >
-                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-linear-to-r from-cyan-500/10 via-transparent to-blue-500/10" />
+        {/* Animated Ring */}
+        <span
+          className="
+            absolute inset-[-5px]
+            rounded-full
+            border border-transparent
+            transition-all duration-500
 
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-xl transition-all duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:from-cyan-500 group-hover:to-blue-600 dark:from-slate-700 dark:to-slate-900">
-                  <Icon
-                    icon={skill.icon}
-                    className="text-3xl transition-transform duration-500 group-hover:scale-125"
-                  />
-                </div>
+            group-hover:shadow-[0_0_20px_rgba(34,211,238,0.5)]
+            group-hover:animate-pulse
+          "
+        />
 
-                <span className="relative font-semibold  transition-colors duration-300 group-hover:text-cyan-500 ">
-                  {skill.title}
-                </span>
-              </div>
-            ))}
-          </motion.div>
-        </div>
+        {/* Second Ring */}
+        <span
+          className="
+            absolute inset-[-9px]
+            rounded-full
+            border border-transparent
+            opacity-0
+            transition-all duration-500
 
-        {/* Desktop */}
-        <div className="relative hidden overflow-hidden lg:block">
-          <motion.div className="flex w-max gap-6" animate={controlsDesktop}>
-            {[...skills, ...skills].map((skill, index) => (
-              <div
-                key={`desktop-${index}`}
-                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-slate-300 'dark:border-slate-100' px-6 py-4 shadow-md transition-all duration-500 hover:-translate-y-2 hover:scale-105 hover:border-cyan-400 hover:shadow-2xl hover:shadow-cyan-500/20  dark:border-slate-100 "
-              >
-                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-linear-to-r from-cyan-500/10 via-transparent to-blue-500/10" />
+            group-hover:border-blue-400/30
+            group-hover:opacity-100
+          "
+        />
 
-                <div className="relative flex h-20 w-20 items-center justify-center rounded-xl transition-all duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:from-cyan-500 group-hover:to-blue-600 dark:from-slate-700 dark:to-slate-900">
-                  <Icon
-                    icon={skill.icon}
-                    className="text-5xl transition-transform duration-500 group-hover:scale-125"
-                  />
-                </div>
+        {/* Skill Icon */}
+        <Icon
+          icon={skill.icon}
+          className="
+            relative z-10
+            text-4xl
+            transition-all duration-500
 
-                <span className="relative text-lg font-bold transition-colors duration-300 group-hover:text-cyan-500 ">
-                  {skill.title}
-                </span>
-              </div>
-            ))}
-          </motion.div>
-        </div>
+            group-hover:scale-125
+            group-hover:rotate-12
+
+            sm:text-5xl
+          "
+        />
+
+        {/* Skill Name */}
+        <span
+          className="
+            absolute -bottom-9
+            left-1/2
+            -translate-x-1/2
+            whitespace-nowrap
+
+            rounded-full
+            border border-cyan-400/20
+            bg-slate-900/90
+            px-3 py-1
+
+            text-[11px]
+            font-bold
+            tracking-wide
+            text-cyan-300
+
+            opacity-0
+            translate-y-2
+
+            transition-all duration-300
+
+            group-hover:translate-y-0
+            group-hover:opacity-100
+          "
+        >
+          {skill.title}
+        </span>
+      </motion.button>
+    ))}
+  </motion.div>
+</div>
+
+
       </Container>
     </Section>
   );

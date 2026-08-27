@@ -34,11 +34,19 @@ export default function Hero() {
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Left */}
-
           <motion.div
-            initial={{ opacity: 0, x: -70 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            initial={{
+              opacity: 0,
+              x: -80,
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+            }}
+            transition={{
+              duration: 0.9,
+              ease: "easeOut",
+            }}
           >
             <span
               className="
@@ -157,12 +165,23 @@ export default function Hero() {
           </motion.div>
 
           {/* Right */}
-
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, x: 40 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="flex justify-center lg:justify-end"
+            initial={{
+              opacity: 0,
+              scale: 0.7,
+              rotate: -8,
+            }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              rotate: 0,
+            }}
+            transition={{
+              duration: 1,
+              delay: 0.2,
+              ease: "backOut",
+            }}
+            className="flex justify-center"
           >
             <div className="group relative">
 
@@ -293,26 +312,11 @@ export default function Hero() {
         whitespace-nowrap
       "
               >
-                <p className="text-center text-sm font-bold text-white">
-                  Aadil Khan
+                <p className="text-center text-sm font-bold ">
+                  Aadil Pathan
                 </p>
 
-                <p
-                  className="
-          mt-1
-          bg-linear-to-r
-          from-emerald-400
-          via-blue-400
-          to-purple-400
-          bg-clip-text
-          text-center
-          text-xs
-          font-semibold
-          text-transparent
-        "
-                >
-                  Full Stack Developer
-                </p>
+                
               </motion.div>
 
               {/* Floating Tech Badge */}
@@ -343,7 +347,7 @@ export default function Hero() {
                   Building with
                 </p>
 
-                <p className="mt-1 text-sm font-bold text-cyan-400">
+                <p className="mt-1 text-sm font-bold text-blue-500">
                   React • Next.js
                 </p>
               </motion.div>

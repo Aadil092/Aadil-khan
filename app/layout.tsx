@@ -14,11 +14,17 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Full Stack Developer | Portfolio",
+    default: "Aadil Dev | Portfolio",
     template: "%s | Full Stack Developer",
   },
   description:
     "Full Stack Developer portfolio with modern UI, live animations, and advanced Next.js + Tailwind builds.",
+
+    icons: {
+    icon: "protfolio.svg",
+    shortcut: "protfolio.svg",
+    apple: "/protfolio.svg",
+  },
 };
 
 export default function RootLayout({

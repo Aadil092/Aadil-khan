@@ -6,6 +6,7 @@ import Experience from "@/components/sections/Experience";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import LiveBorder from "@/components/ui/LiveBorder";
 
 export default function Home() {
   return (
@@ -14,12 +15,15 @@ export default function Home() {
     <div className="min-h-screen mt-5">
       <Navbar />
       <main className="pt-30px">
+        <LiveBorder>
         <Hero />
         <Skills />
         <Projects />
         <Contact />
         <Footer />
+        </LiveBorder>
       </main>
+
     
     </div>
     </>
