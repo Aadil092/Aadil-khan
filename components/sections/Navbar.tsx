@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-
+import { useEffect, useState } from "react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-
 
 type NavItem = { id: string; label: string };
 
@@ -11,29 +9,20 @@ const items: NavItem[] = [
   { id: "hero", label: "Home" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  // { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
-
 ];
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mql.matches);
-    update();
-    mql.addEventListener?.("change", update);
-    return () => mql.removeEventListener?.("change", update);
-  }, []);
-  return reduced;
-}
-
 export default function Navbar() {
-  const reducedMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [active, setActive] = useState<string>("skills");
+  const [active, setActive] = useState<string>("hero");
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
     const ids = items.map((x) => x.id);
     const els = ids
       .map((id) => document.getElementById(id))
@@ -48,237 +37,191 @@ export default function Navbar() {
           .sort((a, b) => (b.intersectionRatio ?? 0) - (a.intersectionRatio ?? 0))[0];
         if (visible?.target?.id) setActive(visible.target.id);
       },
-      { root: null, threshold: [0.15, 0.25, 0.4] }
+      { root: null, threshold: [0.15, 0.3, 0.5] }
     );
 
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      io.disconnect();
+    };
   }, []);
 
   const onNav = (id: string) => {
     setMobileOpen(false);
-    document.getElementById(id)?.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
+    const element = document.getElementById(id);
+    if (element) {
+      const topOffset = element.getBoundingClientRect().top + window.pageYOffset - 80;
+      window.scrollTo({ top: topOffset, behavior: "smooth" });
+    }
   };
 
-  const year = useMemo(() => new Date().getFullYear(), []);
-
   return (
-<header className="fixed left-0 right-0 top-0 z-50">
-  <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-    <div
-      className="
-        flex items-center justify-between
-        rounded-2xl
-        border border-white/15
-        `bg-white/[0.06]`
-        px-4 py-3
-
-        shadow-[0_8px_32px_rgba(0,0,0,0.25)]
-
-        backdrop-blur-2xl
-        backdrop-saturate-150
-
-        transition-all duration-300
-
-        hover:border-cyan-400/30
-        `hover:bg-white/[0.10]`
-        hover:shadow-[0_8px_40px_rgba(34,211,238,0.12)]
-      "
-    >
-      {/* Logo */}
-      <button
-        type="button"
-        onClick={() => onNav("hero")}
-        className="group flex items-center gap-3"
-      >
-        {/* Logo Icon */}
+    <header className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${scrolled ? "py-3" : "py-4 sm:py-5"}`}>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div
           className="
-            flex h-9 w-9 items-center justify-center
-            rounded-xl
-            bg-linear-to-br
-            from-emerald-400
-            via-cyan-500
-            to-blue-600
-            text-sm
-            font-black
-            text-white
-            shadow-lg
-            shadow-cyan-500/20
+            flex items-center justify-between
+            rounded-2xl
+            border border-slate-200/90
+           
+            px-4 py-2.5 sm:px-5 sm:py-3
+            shadow-sm
+            backdrop-blur-xl
             transition-all duration-300
-            group-hover:scale-110
-            group-hover:rotate-3
+            hover:border-indigo-400/50
+            hover:shadow-md
+           
+            dark:hover:border-cyan-500/40
           "
         >
-          A
-        </div>
-
-        {/* Brand */}
-        <div className="text-left">
-          <div
-            className="
-              text-lg font-black tracking-tight
-             
-              sm:text-xl
-            "
+          {/* Logo */}
+          <button
+            type="button"
+            onClick={() => onNav("hero")}
+            className="group flex items-center gap-3 cursor-pointer"
           >
-            Aadil{" "}
-            <span
+            <div
               className="
-                bg-linear-to-r
-                from-emerald-400
-                via-cyan-500
-                to-blue-600
-                bg-clip-text
-                text-transparent
+                flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center
+                rounded-xl
+                bg-gradient-to-br
+                from-indigo-600
+                via-purple-600
+                to-cyan-500
+                text-sm sm:text-base
+                font-black
+                text-white
+                shadow-md
+                shadow-indigo-500/20
+                transition-transform duration-300
+                group-hover:scale-105
+                group-hover:rotate-2
               "
             >
-              .dev
-            </span>
-          </div>
-
-         
-        </div>
-      </button>
-
-      {/* Desktop Navigation */}
-      <nav className="hidden items-center gap-2 md:flex">
-        {items.map((it) => (
-          <button
-            key={it.id}
-            type="button"
-            onClick={() => onNav(it.id)}
-            className={`
-              group relative rounded-xl
-              px-4 py-2
-              text-sm font-semibold
-              transition-all duration-300
-              ${
-                active === it.id
-                  ? "text-emerald-500 dark:text-emerald-400"
-                  : " hover:text-emerald-500 dark:hover:text-emerald-400"
-              }
-            `}
-          >
-            {it.label}
-
-            {/* Active underline */}
-            <span
-              className={`
-                absolute bottom-0 left-1/2 h-0.5
-                -translate-x-1/2
-                rounded-full
-                bg-linear-to-r
-                from-emerald-400
-                to-cyan-500
-                transition-all duration-300
-                ${
-                  active === it.id
-                    ? "w-6 opacity-100"
-                    : "w-0 opacity-0 group-hover:w-6 group-hover:opacity-100"
-                }
-              `}
-            />
-          </button>
-        ))}
-
-        {/* Theme */}
-        <div className="ml-3 border-l border-slate-800 pl-4 dark:border-white/10">
-          <ThemeToggle />
-        </div>
-      </nav>
-
-      {/* Mobile Controls */}
-      <div className="flex items-center gap-2 md:hidden">
-        <ThemeToggle />
-
-        <button
-          type="button"
-          onClick={() => setMobileOpen((s) => !s)}
-          className="
-            flex h-10 w-10 items-center justify-center
-            rounded-xl
-            border border-slate-200
-           
-            transition-all duration-300
-            hover:border-emerald-400
-            hover:text-emerald-500
-            dark:border-white/10
-           
-            dark:hover:border-emerald-400
-            dark:hover:text-emerald-400
-          "
-          aria-expanded={mobileOpen}
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? (
-            <span className="text-xl">×</span>
-          ) : (
-            <div className="space-y-1">
-              <span className="block h-0.5 w-5 bg-current" />
-              <span className="block h-0.5 w-5 bg-current" />
-              <span className="block h-0.5 w-5 bg-current" />
+              A
             </div>
-          )}
-        </button>
-      </div>
-    </div>
 
-    {/* Mobile Navigation */}
-    {mobileOpen && (
-      <div
-        className="
-          mt-2
-          overflow-hidden
-          rounded-2xl
-          border border-slate-200
-          bg-white/95
-          p-2
-          shadow-xl
-          backdrop-blur-xl
-          dark:border-white/10
-          dark:bg-slate-950/95
-          md:hidden
-        "
-      >
-        <nav className="space-y-1">
-          {items.map((it) => (
+            <div className="text-left">
+              <span className="text-base sm:text-lg font-black tracking-tight ">
+                Aadil{" "}
+                <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
+                  .dev
+                </span>
+              </span>
+            </div>
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-1 md:flex">
+            {items.map((it) => (
+              <button
+                key={it.id}
+                type="button"
+                onClick={() => onNav(it.id)}
+                className={`
+                  relative rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer
+                  ${active === it.id
+                    ? "text-indigo-200 font-bold dark:bg-indigo-500/45 dark:text-cyan-100"
+                    : "text-slate-800 hover:text-indigo-600 hover:bg-indigo-100/20 dark:text-slate-400 dark:hover:bg-indigo-500/10 dark:hover:text-cyan-400"
+                  }
+                `}
+              >
+                {it.label}
+              </button>
+            ))}
+
+            {/* Theme Toggle */}
+            <div className="ml-2 border-l border-slate-200 pl-3 dark:border-slate-800">
+              <ThemeToggle />
+            </div>
+          </nav>
+
+          {/* Mobile Menu Button */}
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
+
             <button
-              key={it.id}
               type="button"
-              onClick={() => {
-                onNav(it.id);
-                setMobileOpen(false);
-              }}
-              className={`
-                flex w-full items-center justify-between
+              onClick={() => setMobileOpen((s) => !s)}
+              className="
+                flex h-9 w-9 items-center justify-center
                 rounded-xl
-                px-4 py-3
-                text-left
-                text-sm font-semibold
-                transition-all duration-300
-                ${
-                  active === it.id
-                    ? "bg-linear-to-r from-emerald-500/10 to-cyan-500/10 text-emerald-500 dark:text-emerald-400"
-                    : " hover:text-emerald-500 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-emerald-400"
-                }
-              `}
+                border border-slate-200
+                bg-white
+                text-slate-700
+                transition-all duration-200
+                hover:border-indigo-400
+                hover:text-indigo-600
+                dark:border-slate-800
+                dark:bg-slate-900
+                dark:text-slate-200
+                dark:hover:border-cyan-400
+                dark:hover:text-cyan-400
+              "
+              aria-expanded={mobileOpen}
+              aria-label="Toggle navigation menu"
             >
-              <span>{it.label}</span>
-
-              {active === it.id && (
-                <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50" />
+              {mobileOpen ? (
+                <span className="text-base font-bold">✕</span>
+              ) : (
+                <div className="space-y-1">
+                  <span className="block h-0.5 w-4 bg-current" />
+                  <span className="block h-0.5 w-4 bg-current" />
+                  <span className="block h-0.5 w-4 bg-current" />
+                </div>
               )}
             </button>
-          ))}
-        </nav>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileOpen && (
+          <div
+            className="
+              mt-2
+              overflow-hidden
+              rounded-2xl
+              border border-slate-200
+              bg-white/95
+              p-3
+              shadow-xl
+              backdrop-blur-2xl
+              dark:border-slate-800
+              dark:bg-[#090d16]/95
+              md:hidden
+            "
+          >
+            <nav className="space-y-1">
+              {items.map((it) => (
+                <button
+                  key={it.id}
+                  type="button"
+                  onClick={() => onNav(it.id)}
+                  className={`
+                    flex w-full items-center justify-between
+                    rounded-xl
+                    px-4 py-2.5
+                    text-left
+                    text-sm font-semibold
+                    transition-all duration-200
+                    ${active === it.id
+                      ? "bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 dark:bg-indigo-500/20 dark:text-cyan-300 dark:border-indigo-500/30"
+                      : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50"
+                    }
+                  `}
+                >
+                  <span>{it.label}</span>
+                  {active === it.id && (
+                    <span className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400 shadow-xs" />
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
+        )}
       </div>
-    )}
-  </div>
-</header>
+    </header>
   );
 }
 

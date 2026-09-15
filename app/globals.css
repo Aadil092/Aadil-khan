@@ -1,18 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --card-border: rgba(226, 232, 240, 0.9);
+  --primary: #4f46e5;
+  --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+  --accent-cyan: #0891b2;
+  --accent-purple: #7c3aed;
 }
 
 html[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #030712;
+  --foreground: #f8fafc;
+  --card-bg: rgba(9, 13, 22, 0.88);
+  --card-border: rgba(99, 102, 241, 0.2);
+  --primary: #6366f1;
+  --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #22d3ee 100%);
+  --accent-cyan: #22d3ee;
+  --accent-purple: #c084fc;
 }
 
 html[data-theme="light"] {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --card-border: rgba(226, 232, 240, 0.9);
+  --primary: #4f46e5;
+  --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #0891b2 100%);
+  --accent-cyan: #0891b2;
+  --accent-purple: #7c3aed;
 }
 
 @theme inline {
@@ -25,22 +43,25 @@ html[data-theme="light"] {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
-    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbar styling */
+/* Custom Electric Indigo & Cyan Scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  scrollbar-color: rgba(99, 102, 241, 0.35) transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 10px;
+  width: 7px;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);
+  background: linear-gradient(180deg, #4f46e5, #06b6d4);
   border-radius: 999px;
 }
 
@@ -48,38 +69,14 @@ body {
   background: transparent;
 }
 
-/* Responsive typography */
-h1 {
-  font-weight: 800;
-  line-height: 1.2;
+/* Typography rules */
+h1, h2, h3, h4 {
+  letter-spacing: -0.025em;
 }
 
-/* Phone */
-@media (max-width: 640px) {
-  h1 {
-    font-size: 1.75rem; /* ~28px */
-  }
-  body {
-    font-size: 0.9rem;
-  }
+/* Performance acceleration for animated elements */
+.gpu-layer {
+  transform: translateZ(0);
+  will-change: transform, opacity;
 }
 
-/* Tablet */
-@media (min-width: 641px) and (max-width: 1024px) {
-  h1 {
-    font-size: 2.25rem; /* ~36px */
-  }
-  body {
-    font-size: 1rem;
-  }
-}
-
-/* Laptop/Desktop */
-@media (min-width: 1025px) {
-  h1 {
-    font-size: 3rem; /* ~48px */
-  }
-  body {
-    font-size: 1.125rem;
-  }
-}

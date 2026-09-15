@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -7,6 +6,8 @@ import {
   FaMapMarkerAlt,
   FaWhatsapp,
   FaPaperPlane,
+  FaCheck,
+  FaCopy,
 } from "react-icons/fa";
 
 import Container from "@/components/ui/Container";
@@ -22,11 +23,9 @@ export default function Contact() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  const [status, setStatus] = useState<
-    "idle" | "sending" | "sent" | "error"
-  >("idle");
-
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [sendMethod, setSendMethod] = useState<SendMethod | null>(null);
 
@@ -37,6 +36,12 @@ export default function Contact() {
       message.trim().length >= 10
     );
   }, [name, email, message]);
+
+  function copyEmail() {
+    navigator.clipboard.writeText("aadilkhan53792@gmail.com");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   function validateForm() {
     if (name.trim().length < 2) {
@@ -58,26 +63,6 @@ export default function Contact() {
     }
 
     return true;
-  }
-
-  function saveMessage() {
-    const contactData = {
-      name: name.trim(),
-      email: email.trim(),
-      message: message.trim(),
-      createdAt: new Date().toISOString(),
-    };
-
-    /*
-     * Saves the latest contact message in browser storage.
-     * This is local storage only, not a database.
-     */
-    localStorage.setItem(
-      "portfolio-contact-message",
-      JSON.stringify(contactData)
-    );
-
-    return contactData;
   }
 
   function buildMessage() {
@@ -106,46 +91,28 @@ Thank you.`;
     setError(null);
 
     try {
-      // Save form data first
-      saveMessage();
-
       const contactMessage = buildMessage();
-
-      /*
-       * Small delay for better UI feedback.
-       */
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 200));
 
       if (method === "whatsapp") {
         const whatsappNumber = "919313053792";
-
         const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
           contactMessage
         )}`;
-
-        /*
-         * window is used only inside this client-side event handler.
-         */
         window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       }
 
       if (method === "gmail") {
         const subject = `Portfolio Contact from ${name.trim()}`;
-
         const gmailLink = `mailto:aadilkhan53792@gmail.com?subject=${encodeURIComponent(
           subject
         )}&body=${encodeURIComponent(contactMessage)}`;
-
-        /*
-         * Opens the user's configured mail application.
-         */
         window.location.href = gmailLink;
       }
 
       setStatus("sent");
     } catch (err) {
       console.error("Contact send error:", err);
-
       setError("Something went wrong. Please try again.");
       setStatus("error");
     } finally {
@@ -154,446 +121,220 @@ Thank you.`;
   }
 
   return (
-    <Section id="contact">
+    <Section id="contact" className="relative py-20 sm:py-24">
+      {/* Background Glows */}
+      <div className="pointer-events-none absolute -left-36 bottom-10 h-80 w-80 rounded-full bg-indigo-500/10 blur-[130px] dark:bg-indigo-600/10" />
+      <div className="pointer-events-none absolute -right-36 bottom-10 h-80 w-80 rounded-full bg-cyan-400/10 blur-[130px] dark:bg-cyan-500/10" />
+
       <Container className="px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="mx-auto mb-8  text-center">
-          <span className="text-sm font-bold uppercase tracking-[0.25em] text-emerald-500">
-            Get In Touch
+        {/* Section Heading */}
+        <div className="mx-auto mb-12 text-center">
+          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider  text-indigo-600 dark:text-cyan-600">
+            GET IN TOUCH // CONTACT
           </span>
 
-          <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl md:text-5xl">
-            Contact{" "}
-            <span className="bg-linear-to-r from-emerald-400 via-cyan-500 to-blue-600 bg-clip-text text-transparent">
-              With Me
+          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
+            Let&apos;s Build{" "}
+            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
+              Something Great
             </span>
           </h2>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 sm:text-base">
-            Have a project, idea, or opportunity? Send me a message through
-            WhatsApp or Gmail and I&apos;ll get back to you.
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            Have a project in mind, an opportunity, or a question? Send a message directly via WhatsApp or Email.
           </p>
         </div>
 
         {/* Main Grid */}
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-8">
-          {/* Contact Information */}
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-5">
+          {/* Contact Information Card */}
           <div className="lg:col-span-2">
-            <div
-              className="
-                relative h-full overflow-hidden rounded-3xl
-                border border-gray-200
-                p-6
-                shadow-xl shadow-gray-900/5
-                backdrop-blur-xl
-                transition-all duration-500
-                hover:-translate-y-1
-                hover:border-emerald-400
-                hover:shadow-emerald-500/10
-                dark:border-slate-700
-              "
-            >
-              {/* Background Glow */}
-              <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full" />
+            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 p-6 shadow-sm backdrop-blur-xl dark:border-slate-800/90 sm:p-7">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+                  Connect Directly
+                </span>
 
-              <div className="relative flex h-full flex-col justify-between">
-                {/* Header */}
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-500">
-                    Let&apos;s connect
-                  </span>
+                <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tights">
+                  Let&apos;s talk about your next project
+                </h3>
 
-                  <h3 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
-                    Full-stack collaboration
-                  </h3>
+                <p className="mt-3 text-sm leading-relaxed ">
+                  Available for freelance work, full-time engineering roles, and open-source collaborations.
+                </p>
 
-                  <p className="mt-4 text-sm leading-7">
-                    I can help with modern UI development, frontend
-                    architecture, performance optimization, and complete
-                    full-stack applications.
-                  </p>
-                </div>
-
-                {/* Contact Information */}
-                <div className="mt-8 space-y-4">
-                  {/* Email */}
-                  <div
-                    className="
-                      group flex items-center gap-4 rounded-2xl
-                      border border-gray-200
-                    
-                      p-4
-                      transition-all duration-300
-                      hover:-translate-y-1
-                      hover:border-indigo-400
-                      hover:bg-indigo-50
-                      hover:shadow-lg
-                      hover:shadow-indigo-500/10
-                      dark:border-slate-700
-                
-                      dark:hover:border-indigo-400
-                      dark:hover:bg-indigo-500/5
-                    "
-                  >
-                    <div
-                      className="
-                        flex h-11 w-11 shrink-0 items-center justify-center
-                        rounded-xl bg-indigo-500/10
-                        text-indigo-500
-                        transition-all duration-300
-                        group-hover:scale-110
-                        group-hover:rotate-3
-                      "
+                <div className="mt-6 space-y-3.5">
+                  {/* Email Card with Copy button */}
+                  <div className="group flex items-center justify-between rounded-2xl border border-slate-200 p-3.5 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900/60 ">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-cyan-400">
+                        <FaEnvelope className="text-base" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wider">
+                          Email
+                        </p>
+                        <p className="truncate text-xs font-semibold  sm:text-sm">
+                          aadilkhan53792@gmail.com
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      title="Copy Email"
+                      className="ml-2 cursor-pointer"
                     >
-                      <FaEnvelope />
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                        Email
-                      </p>
-
-                      <a
-                        href="mailto:aadilkhan53792@gmail.com"
-                        className="mt-1 block truncate text-sm font-semibold transition-colors hover:text-indigo-500  dark:hover:text-indigo-400"
-                      >
-                        aadilkhan53792@gmail.com
-                      </a>
-                    </div>
+                      {copied ? <FaCheck className="text-emerald-500" /> : <FaCopy className="text-xs" />}
+                    </button>
                   </div>
 
-                  {/* Location */}
-                  <div
-                    className="
-                      group flex items-center gap-4 rounded-2xl
-                      border border-gray-200
-    
-                      p-4
-                      transition-all duration-300
-                      hover:-translate-y-1
-                      hover:border-red-400
-                      hover:bg-red-50
-                      hover:shadow-lg
-                      hover:shadow-red-500/10
-                      dark:border-slate-700
-                
-                      dark:hover:border-red-400
-                      dark:hover:bg-red-500/5
-                    "
-                  >
-                    <div
-                      className="
-                        flex h-11 w-11 shrink-0 items-center justify-center
-                        rounded-xl bg-red-500/10
-                        text-red-500
-                        transition-all duration-300
-                        group-hover:scale-110
-                        group-hover:rotate-3
-                      "
-                    >
-                      <FaMapMarkerAlt />
+                  {/* Location Card */}
+                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+                      <FaMapMarkerAlt className="text-base" />
                     </div>
-
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-700 ">
                         Location
                       </p>
-
-                      <p className="mt-1 text-sm font-semibold">
-                        Vadodara, Gujarat
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                        Vadodara, Gujarat, India
                       </p>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Availability */}
-                <div
-                  className="
-                    mt-7 flex items-center justify-center gap-2
-                    rounded-xl
-                    border border-emerald-500/20
-                    bg-emerald-500/5
-                    px-4 py-3
-                  "
-                >
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  </span>
-
-                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 sm:text-sm">
-                    Let Build Something Great Together!
-                  </span>
-                </div>
+              {/* Status Badge */}
+              <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 dark:border-indigo-500/30 dark:bg-indigo-500/10">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500 dark:bg-cyan-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400" />
+                </span>
+                <span className="text-xs font-bold text-indigo-700 dark:text-cyan-300">
+                  Ready for Immediate Onboarding
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Form */}
+          {/* Form Card */}
           <div className="lg:col-span-3">
             <form
               onSubmit={(e) => e.preventDefault()}
-              className="
-               
-                relative h-full overflow-hidden rounded-3xl
-                border border-gray-200
-                p-6
-                shadow-xl shadow-gray-900/5
-                backdrop-blur-xl
-                transition-all duration-500
-                hover:-translate-y-1
-                hover:border-emerald-400
-                hover:shadow-emerald-500/10
-                dark:border-slate-700
-              "
+              className="relative rounded-3xl border border-slate-200/90 p-6 shadow-sm backdrop-blur-xl dark:border-slate-800/90  sm:p-7"
             >
-              {/* Form Glow */}
-              <div className="pointer-events-none absolute -bottom-24 -right-24 h-48 w-48 rounded-full" />
+              <div className="mb-5">
+                <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
+                  Send a Message
+                </h3>
+                <p className="mt-1 text-sm">
+                  Fill in your details below and choose WhatsApp or Gmail to send.
+                </p>
+              </div>
 
-              <div className="relative">
-                {/* Form Header */}
-                <div className="mb-6">
-                  <h3 className="text-2xl font-bold  tracking-tight bg-linear-to-r from-emerald-400 via-cyan-500 to-blue-600 bg-clip-text text-transparent sm:text-2xl">
-                    Send me a message
-                  </h3>
-
-                  <p className="mt-2 text-sm">
-                    Fill in your details and choose how you want to contact me.
-                  </p>
-                </div>
-
-                {/* Name + Email */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {/* Name */}
-                  <label className="group block">
-                    <span className="text-sm font-semibold ">
-                      Name
-                    </span>
-
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        setError(null);
-                        setStatus("idle");
-                      }}
-                      placeholder="Your name"
-                      className="
-                        mt-2 w-full rounded-xl
-                        border border-gray-300
-                       
-                        px-4 py-3
-                        text-sm
-                        outline-none
-                        transition-all duration-300
-                
-                        hover:border-emerald-400
-                        focus:border-emerald-500
-                        focus:ring-4
-                        focus:ring-emerald-500/10
-                        dark:border-slate-700
-                       
-                        dark:hover:border-emerald-400
-                      "
-                    />
-                  </label>
-
-                  {/* Email */}
-                  <label className="group block">
-                    <span className="text-sm font-semibold">
-                      Email
-                    </span>
-
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setError(null);
-                        setStatus("idle");
-                      }}
-                      placeholder="you@email.com"
-                      className="
-                        mt-2 w-full rounded-xl
-                        border border-gray-300
-                    
-                        px-4 py-3
-                        text-sm 
-                        outline-none
-                        transition-all duration-300
-                       
-                        hover:border-indigo-400
-                        focus:border-indigo-500
-                        focus:ring-4
-                        focus:ring-indigo-500/10
-                        dark:border-slate-700
-                       
-                        dark:hover:border-indigo-400
-                      "
-                    />
-                  </label>
-                </div>
-
-                {/* Message */}
-                <label className="mt-5 block">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold ">
-                      Message
-                    </span>
-
-                    <span className="text-xs text-gray-600">
-                      {message.length}/500
-                    </span>
-                  </div>
-
-                  <textarea
-                    value={message}
-                    maxLength={500}
+              {/* Name & Email inputs */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    Your Name
+                  </span>
+                  <input
+                    type="text"
+                    value={name}
                     onChange={(e) => {
-                      setMessage(e.target.value);
+                      setName(e.target.value);
                       setError(null);
                       setStatus("idle");
                     }}
-                    rows={6}
-                    placeholder="Tell me about your project..."
-                    className="
-                      mt-2 w-full resize-none rounded-xl
-                      border border-gray-300
-                      
-                      px-4 py-3
-                      text-sm 
-                      outline-none
-                      transition-all duration-300
-                  
-                      hover:border-cyan-400
-                      focus:border-cyan-500
-                      focus:ring-4
-                      focus:ring-cyan-500/10
-                      dark:border-slate-700
-        
-                      dark:hover:border-cyan-400
-                    "
+                    placeholder="Alex Smith"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200  px-3.5 py-2.5 text-sm placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
                   />
                 </label>
 
-                {/* Error */}
-                {error && (
-                  <div
-                    className="
-                      mt-4 rounded-xl
-                      border border-red-400/30
-                      bg-red-50
-                      px-4 py-3
-                      text-sm font-semibold
-                      text-red-600
-                      dark:bg-red-500/10
-                      dark:text-red-400
-                    "
-                  >
-                    {error}
-                  </div>
-                )}
+                <label className="block">
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    Your Email
+                  </span>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError(null);
+                      setStatus("idle");
+                    }}
+                    placeholder="alex@example.com"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200  px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
+                  />
+                </label>
+              </div>
 
-                {/* Success */}
-                {status === "sent" && (
-                  <div
-                    className="
-                      mt-4 rounded-xl
-                      border border-emerald-400/30
-                      bg-emerald-50
-                      px-4 py-3
-                      text-sm font-semibold
-                      text-emerald-600
-                      dark:bg-emerald-500/10
-                      dark:text-emerald-400
-                    "
-                  >
-                    Your message has been prepared successfully.
-                  </div>
-                )}
-
-                {/* Buttons */}
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {/* WhatsApp */}
-                  <button
-                    type="button"
-                    disabled={!canSend || status === "sending"}
-                    onClick={() => handleSend("whatsapp")}
-                    className="
-                      group flex items-center justify-center gap-2
-                      rounded-xl
-                      border border-green-500
-                      bg-green-500/5
-                      px-5 py-3
-                      text-sm font-bold
-                      text-green-600
-                      transition-all duration-300
-                      hover:-translate-y-1
-                      hover:bg-green-500
-                      hover:text-white
-                      hover:shadow-xl
-                      hover:shadow-green-500/20
-                      disabled:cursor-not-allowed
-                      disabled:opacity-40
-                      dark:text-green-400
-                      dark:hover:text-white
-                    "
-                  >
-                    {sendMethod === "whatsapp" ? (
-                      "Opening..."
-                    ) : (
-                      <>
-                        <FaWhatsapp className="text-lg" />
-                        Send WhatsApp
-                      </>
-                    )}
-                  </button>
-
-                  {/* Gmail */}
-                  <button
-                    type="button"
-                    disabled={!canSend || status === "sending"}
-                    onClick={() => handleSend("gmail")}
-                    className="
-                      group flex items-center justify-center gap-2
-                      rounded-xl
-                      border border-red-500
-                      bg-red-500/5
-                      px-5 py-3
-                      text-sm font-bold
-                      text-red-600
-                      transition-all duration-300
-                      hover:-translate-y-1
-                      hover:bg-red-500
-                      hover:text-white
-                      hover:shadow-xl
-                      hover:shadow-red-500/20
-                      disabled:cursor-not-allowed
-                      disabled:opacity-40
-                      dark:text-red-400
-                      dark:hover:text-white
-                    "
-                  >
-                    {sendMethod === "gmail" ? (
-                      "Opening..."
-                    ) : (
-                      <>
-                        <FaEnvelope className="text-lg" />
-                        Send Gmail
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Helper */}
-                <div className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-gray-400">
-                  <FaPaperPlane />
-
-                  <span>
-                    Your message will open in your selected messaging app.
+              {/* Message */}
+              <label className="mt-4 block">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    Project Details
+                  </span>
+                  <span className="font-mono text-xs">
+                    {message.length}/500
                   </span>
                 </div>
+                <textarea
+                  value={message}
+                  maxLength={500}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    setError(null);
+                    setStatus("idle");
+                  }}
+                  rows={4}
+                  placeholder="Tell me about your project scope, timeline, and goals..."
+                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-200  px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800  dark:focus:border-cyan-400"
+                />
+              </label>
+
+              {/* Error Alert */}
+              {error && (
+                <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+                  {error}
+                </div>
+              )}
+
+              {/* Success Alert */}
+              {status === "sent" && (
+                <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+                  Message prepared! Selected application is opening...
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  disabled={!canSend || status === "sending"}
+                  onClick={() => handleSend("whatsapp")}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 border border-emerald-300 px-5 py-3 text-xs font-bold text-emerald-700 transition-all duration-200 hover:bg-emerald-600 hover:text-white hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-500 cursor-pointer"
+                >
+                  <FaWhatsapp className="text-base" />
+                  <span>Send via WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!canSend || status === "sending"}
+                  onClick={() => handleSend("gmail")}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 px-5 py-3 text-xs font-bold text-white shadow-sm shadow-indigo-500/20 transition-all duration-200 hover:opacity-95 hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                >
+                  <FaEnvelope className="text-sm" />
+                  <span>Send via Gmail</span>
+                </button>
+              </div>
+
+              <div className="mt-3.5 flex items-center justify-center gap-2 text-center text-xs text-slate-500">
+                <FaPaperPlane className="text-[10px]" />
+                <span>Opens in your native mail or WhatsApp client</span>
               </div>
             </form>
           </div>
@@ -602,3 +343,4 @@ Thank you.`;
     </Section>
   );
 }
+

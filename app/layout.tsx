@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import CustomCursor from "@/components/ui/CustomCursor";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
-    default: "Aadil Dev | Portfolio",
+    default: "Aadil Dev | Full Stack Developer",
     template: "%s | Full Stack Developer",
   },
   description:
-    "Full Stack Developer portfolio with modern UI, live animations, and advanced Next.js + Tailwind builds.",
-
-    icons: {
+    "Full Stack Developer portfolio featuring modern 3D UI, Three.js interactive skills, Next.js, and high-performance web architectures.",
+  icons: {
     icon: "protfolio.svg",
     shortcut: "protfolio.svg",
     apple: "/protfolio.svg",
@@ -35,9 +24,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="light"
+      className="h-full antialiased"
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
+        <CustomCursor />
         {children}
       </body>
     </html>

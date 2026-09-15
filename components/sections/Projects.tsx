@@ -2,158 +2,165 @@
 
 import { useMemo } from "react";
 import Image from "next/image";
+import { FaExternalLinkAlt, FaGithub } from "react-icons/fa";
+import { motion } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 
-function ProjectCard({
-  title,
-  description,
-  tags,
-  href,
-  github,
-  image,
-  index,
-}: {
+interface Project {
   title: string;
   description: string;
   tags: string[];
   href: string;
   github: string;
   image: string;
+}
+
+function ProjectCard({
+  project,
+  index,
+}: {
+  project: Project;
   index: number;
 }) {
   return (
-    <div
-className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 hover:border-indigo-400
-                  p-4 sm:p-6 backdrop-blur transition hover:shadow-lg dark:border-white/10"
-      aria-label={title}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, delay: index * 0.08 }}
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400 hover:shadow-xl dark:border-slate-800/90 dark:bg-[#090d16]/85 dark:hover:border-cyan-400/50 sm:p-5"
     >
-      {/* Project image */}
-      <div className="relative h-48 w-full overflow-hidden rounded-2xl mb-4 sm:h-60 md:h-70">
+      {/* Project Image Frame */}
+      <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 sm:h-56">
         <Image
-          src={image}
-          alt={title}
+          src={project.image}
+          alt={project.title}
           fill
-          className="object-cover transition-transform group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-30 transition-opacity duration-300 group-hover:opacity-10 dark:from-[#030712]/80 dark:opacity-50" />
       </div>
 
-      <div className="relative">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className="text-lg font-bold tracking-tight space-x-0 text-foreground dark:text-foreground">
-            {title}
-          </h3>
-          <span className="text-xs font-bold">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        </div>
-
-        <p className="mt-2.5 font-bold leading-relaxed text-foreground dark:text-foreground">
-          {description}
-        </p>
-
-        {/* Tags */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <span
-              key={t}
-              className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-semibold 
-                         text-foreground)/60 hover:text-amber-500 dark:text-(foreground)/60"
-            >
-              {t}
+      {/* Content */}
+      <div className="mt-4 flex flex-1 flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-cyan-300 sm:text-xl">
+              {project.title}
+            </h3>
+            <span className="font-mono text-xs font-bold text-indigo-600 dark:text-cyan-400">
+              #{String(index + 1).padStart(2, "0")}
             </span>
-          ))}
+          </div>
+
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {project.description}
+          </p>
+
+          {/* Tags */}
+          <div className="mt-3.5 flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
 
-{/* Buttons */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        {/* Action Buttons */}
+        <div className="mt-5 flex items-center gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800/80">
           <a
-            href={href}
+            href={project.href}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-xl 
-                       bg-indigo-600 px-4 py-2 text-sm font-bold 
-                       transition hover:bg-indigo-500"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-indigo-500/20 transition-all duration-200 hover:opacity-95 hover:scale-[1.02]"
           >
-            🔗 View Project
+            <FaExternalLinkAlt className="text-[10px]" />
+            <span>Live Demo</span>
           </a>
           <a
-            href={github}
+            href={project.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-xl 
-                       border
-                        px-4 py-2 text-sm font-bold 
-                       transition hover:bg-gray-400 dark:hover:bg-white/10"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition-all duration-200 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400"
           >
-            💻 Source Code
+            <FaGithub className="text-sm" />
+            <span>Code</span>
           </a>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export default function Projects() {
-  const projects = useMemo(
+  const projects: Project[] = useMemo(
     () => [
       {
         title: "Budget Tracker",
         description:
-          "Montly Income and Expanse Tracker and Live Daigram and Dashboard..",
-        tags: ["Next.js", "React", "Tailwind", "Typescript", "PostGres SQL", "prisma ORM"],
+          "Full-featured monthly income and expense manager with live interactive analytics dashboard and database persistence.",
+        tags: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Tailwind"],
         href: "https://budget-tracker-five-dun.vercel.app/",
         github: "https://github.com/IshakShekh97/Budget-Tracker",
         image: "/image3.png",
       },
       {
-        title: "Chips Landing Page Animation",
+        title: "Chips Landing Animation",
         description:
-          "Amazing Chips Pacaket Ui, Chips loading, and responsive layout system.",
-        tags: ["HTML", "CSS", "JAVASCRIPT"],
+          "High-end interactive landing page featuring physics-inspired animations, smooth micro-interactions, and responsive layout.",
+        tags: ["JavaScript", "HTML5", "CSS3", "Three.js", "UI/UX"],
         href: "https://aadil092.github.io/chips-website2/",
         github: "https://github.com/Aadil092/chips-website2",
         image: "/image1.png",
       },
       {
-        title: "E-commerce Price Tracker",
+        title: "E-Commerce Price Tracker",
         description:
-          "Scalable e-commerce foundation: catalog, cart UX, product pages, and clean component architecture.",
-        tags: ["Nextjs", "REACT","MongoDB", "FramerMotion"],
+          "Scalable e-commerce scraper foundation featuring real-time price monitoring, cart UX, product catalog, and clean state architecture.",
+        tags: ["Next.js", "React", "MongoDB", "Framer Motion", "Tailwind"],
         href: "https://shop-scrape.vercel.app/",
         github: "https://github.com/IshakShekh97/ShopScrape",
         image: "/image2.png",
       },
-      
     ],
     []
   );
 
   return (
-    <Section
-      id="projects"
-    
-    >
-      <Container className="px-0">
-        <h1 className="text-3xl md:text-4xl font-bold mb-8 ">
-          My <span className="bg-linear-to-r from-emerald-400 to-cyan-500 bg-clip-text text-transparent">Projects</span>
-        </h1>
+    <Section id="projects" className="relative py-20 sm:py-24">
+      <Container>
+        {/* Section Header */}
+        <div className="text-center">
+          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider  text-indigo-600 dark:text-cyan-600">
+            PORTFOLIO // SELECTED WORKS
+          </span>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {projects.map((p, i) => (
-            <ProjectCard
-              key={p.title}
-              title={p.title}
-              description={p.description}
-              tags={p.tags}
-              href={p.href}
-              github={p.github}
-              image={p.image}
-              index={i}
-            />
+          <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
+            Featured{" "}
+            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
+              Projects
+            </span>
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            A curated showcase of full-stack web applications, interactive interfaces, and production dashboards.
+          </p>
+        </div>
+
+        {/* Projects Grid */}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, index) => (
+            <ProjectCard key={project.title} project={project} index={index} />
           ))}
         </div>
       </Container>
     </Section>
   );
 }
+

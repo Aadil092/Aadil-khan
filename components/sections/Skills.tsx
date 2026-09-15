@@ -1,264 +1,245 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { Icon } from "@iconify/react";
-import { useAnimationControls, motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 
-const skills = [
+// Dynamically import 3D Icosahedron Ball component with SSR disabled
+const SkillIcosahedron = dynamic(() => import("@/components/ui/SkillIcosahedron"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+      <div className="h-7 w-7 animate-spin rounded-full border-2 border-indigo-600 dark:border-cyan-400 border-t-transparent" />
+    </div>
+  ),
+});
+
+interface Skill {
+  title: string;
+  icon: string;
+  category: "Languages" | "Frontend" | "Backend" | "Databases & Tools";
+  level: number;
+  color: string;
+  colorHex: string;
+  accentColor: string;
+}
+
+const SKILLS_LIST: Skill[] = [
+  // Programming Languages
   {
-    title: "Next.js",
-    icon: "devicon:nextjs",
-    color: "from-slate-700 to-slate-900",
-  },
-  {
-    title: "React",
-    icon: "logos:react",
-    color: "from-cyan-500 to-blue-500",
+    title: "JavaScript",
+    icon: "logos:javascript",
+    category: "Languages",
+    level: 95,
+    color: "from-amber-400 to-yellow-500",
+    colorHex: "#facc15",
+    accentColor: "#fbbf24",
   },
   {
     title: "TypeScript",
     icon: "logos:typescript-icon",
-    color: "from-blue-600 to-blue-400",
-  },
-  {
-    title: "Node.js",
-    icon: "logos:nodejs-icon",
-    color: "from-green-500 to-green-700",
-  },
-  {
-    title: "Express.js",
-    icon: "simple-icons:express",
-    color: "from-gray-700 to-gray-900",
-  },
-  {
-    title: "MongoDB",
-    icon: "logos:mongodb-icon",
-    color: "from-green-600 to-emerald-500",
-  },
-  {
-    title: "PostgreSQL",
-    icon: "logos:postgresql",
-    color: "from-sky-500 to-indigo-500",
-  },
-  {
-    title: "Tailwind CSS",
-    icon: "logos:tailwindcss-icon",
-    color: "from-cyan-400 to-sky-500",
-  },
-  {
-    title: "JavaScript",
-    icon: "logos:javascript",
-    color: "from-yellow-400 to-yellow-500",
+    category: "Languages",
+    level: 90,
+    color: "from-blue-500 to-indigo-600",
+    colorHex: "#3b82f6",
+    accentColor: "#60a5fa",
   },
   {
     title: "HTML5",
     icon: "logos:html-5",
-    color: "from-orange-500 to-red-500",
+    category: "Languages",
+    level: 98,
+    color: "from-orange-500 to-rose-500",
+    colorHex: "#f97316",
+    accentColor: "#fb923c",
   },
   {
     title: "CSS3",
     icon: "logos:css-3",
-    color: "from-blue-500 to-blue-700",
+    category: "Languages",
+    level: 96,
+    color: "from-blue-500 to-cyan-500",
+    colorHex: "#0ea5e9",
+    accentColor: "#38bdf8",
+  },
+
+
+  // Frontend
+  {
+    title: "React.js",
+    icon: "logos:react",
+    category: "Frontend",
+    level: 95,
+    color: "from-cyan-500 to-blue-600",
+    colorHex: "#06b6d4",
+    accentColor: "#22d3ee",
   },
   {
-    title: "GitHub",
+    title: "Next.js",
+    icon: "devicon:nextjs",
+    category: "Frontend",
+    level: 92,
+    color: "from-indigo-600 to-purple-600",
+    colorHex: "#6366f1",
+    accentColor: "#818cf8",
+  },
+  {
+    title: "Tailwind CSS",
+    icon: "logos:tailwindcss-icon",
+    category: "Frontend",
+    level: 96,
+    color: "from-teal-500 to-cyan-600",
+    colorHex: "#0891b2",
+    accentColor: "#06b6d4",
+  },
+
+
+  // Backend
+  {
+    title: "Node.js",
+    icon: "logos:nodejs-icon",
+    category: "Backend",
+    level: 88,
+    color: "from-emerald-500 to-green-600",
+    colorHex: "#10b981",
+    accentColor: "#34d399",
+  },
+  {
+    title: "Express.js",
+    icon: "simple-icons:express",
+    category: "Backend",
+    level: 86,
+    color: "from-slate-600 to-slate-800",
+    colorHex: "#64748b",
+    accentColor: "#94a3b8",
+  },
+
+
+  // Databases & Tools
+  {
+    title: "MongoDB",
+    icon: "logos:mongodb-icon",
+    category: "Databases & Tools",
+    level: 90,
+    color: "from-emerald-600 to-teal-600",
+    colorHex: "#059669",
+    accentColor: "#10b981",
+  },
+
+  {
+    title: "Git & GitHub",
     icon: "logos:github-icon",
-    color: "from-white to-gray-500",
+    category: "Databases & Tools",
+    level: 90,
+    color: "from-purple-600 to-indigo-600",
+    colorHex: "#8b5cf6",
+    accentColor: "#a78bfa",
   },
 ];
 
+const CATEGORIES = ["All", "Languages", "Frontend", "Backend", "Databases & Tools"] as const;
+
 export default function Skills() {
- const controls = useAnimationControls();
+  const [activeTab, setActiveTab] = useState<string>("All");
 
-useEffect(() => {
-  controls.start({
-    x: ["0%", "-50%"],
-    transition: {
-      duration: 28,
-      repeat: Infinity,
-      ease: "linear",
-    },
-  });
-}, [controls]);
-
-const pauseSliding = () => {
-  controls.stop();
-};
-
-const resumeSliding = () => {
-  controls.start({
-    x: ["0%", "-50%"],
-    transition: {
-      duration: 28,
-      repeat: Infinity,
-      ease: "linear",
-    },
-  });
-}; 
+  const filteredSkills =
+    activeTab === "All"
+      ? SKILLS_LIST
+      : SKILLS_LIST.filter((s) => s.category === activeTab);
 
   return (
-    <Section id="skills" className="relative overflow-hidden py-24">
-      {/* Background Blur */}
-      <div className="absolute left-0 top-20 h-72 w-72 rounded-full" />
-      <div className="absolute right-0 bottom-20 h-80 w-80 rounded-full " />
-
+    <Section id="skills" className="relative py-20">
       <Container>
-        {/* Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="mb-16 text-center"
-        >
-          <h1 className="bg-linear-to-r from-emerald-400 via-teal-400 to-blue-600 bg-clip-text text-2xl font-bold text-transparent">
-            MY SKILLS
-          </h1>
+        {/* Section Header */}
+        <div className="text-center">
+          <span className="inline-2locbg-indigo-50k rounded-full border border-indigo-400  px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider  text-indigo-600 dark:text-cyan-600">
+            SKILLS
+          </span>
 
-          <h2 className="mt-6 text-3xl font-black text-white-400 dark:text-white-300 sm:text-4xl md:text-5xl">
-            Technologies I Work With
+          <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
+            My{" "}
+            <span className="bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
+              Skills &amp; Technologies
+            </span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-3xl text-slate-500 dark:text-slate-400 leading-relaxed">
-            I build modern, responsive and scalable web applications using the
-            latest frontend and backend technologies.
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            I build modern, responsive, and scalable web applications using industry-leading full-stack technologies.
           </p>
-        </motion.div>
+        </div>
 
-    
-{/* ================= SKILL BALLS ================= */}
-{/* Sliding Skill Balls */}
-<div className="relative mx-auto mt-8 w-full max-w-6xl overflow-hidden px-4">
-  <motion.div
-    className="flex w-max gap-8 py-12 sm:gap-10 md:gap-12"
-    animate={controls}
-    transition={{
-      duration: 28,
-      repeat: Infinity,
-      ease: "linear",
-    }}
-  >
-    {[...skills, ...skills].map((skill, index) => (
-      <motion.button
-       onMouseEnter={pauseSliding}
-       onMouseLeave={resumeSliding}
-        key={`${skill.title}-${index}`}
-        type="button"
-        
-        className="
-          group relative flex h-20 w-20 shrink-0
-          items-center justify-center
-          rounded-full
-          border border-slate-300/70
-          bg-white/10
-          shadow-lg
-          backdrop-blur-xl
-          transition-all duration-300
+        {/* Category Filter Pills */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+          {CATEGORIES.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`rounded-xl px-4 py-2 text-xs 
+                font-bold transition-all duration-  200 ${activeTab === tab
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 scale-105 dark:bg-gradient-to-r dark:from-indigo-500 dark:to-cyan-500"
+                  : "border border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 text-slate-700 hover:bg-slate-50 hover:border-indigo-300 "
+                }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
 
-          hover:shadow-[0_0_40px_rgba(34,211,238,0.45)]
+        {/* 3D Icosahedron Balls Clean Grid */}
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredSkills.map((skill, index) => (
+            <motion.div
+              key={skill.title}
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: index * 0.03 }}
+              className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90  p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400  dark:hover:border-cyan-400/50"
+            >
+              {/* 3D Three.js Icosahedron Ball */}
+              <div className="relative flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+                <SkillIcosahedron
+                  title={skill.title}
+                  iconName={skill.icon}
+                  colorHex={skill.colorHex}
+                  accentColor={skill.accentColor}
+                />
+              </div>
 
-          sm:h-22 sm:w-22
-          md:h-24 md:w-24
-
-          dark:border-white/10
-          dark:bg-white/5
-        "
-        title={skill.title}
-      >
-        {/* Outer Glow */}
-        <span
-          className={`
-            absolute inset-1
-            rounded-full
-            bg-linear-to-br
-            ${skill.color}
-            opacity-10
-            blur-md
-            transition-all duration-500
-            group-hover:opacity-50
-            group-hover:blur-lg
-          `}
-        />
-
-        {/* Animated Ring */}
-        <span
-          className="
-            absolute inset-[-5px]
-            rounded-full
-            border border-transparent
-            transition-all duration-500
-
-            group-hover:shadow-[0_0_20px_rgba(34,211,238,0.5)]
-            group-hover:animate-pulse
-          "
-        />
-
-        {/* Second Ring */}
-        <span
-          className="
-            absolute inset-[-9px]
-            rounded-full
-            border border-transparent
-            opacity-0
-            transition-all duration-500
-
-            group-hover:border-blue-400/30
-            group-hover:opacity-100
-          "
-        />
-
-        {/* Skill Icon */}
-        <Icon
-          icon={skill.icon}
-          className="
-            relative z-10
-            text-4xl
-            transition-all duration-500
-
-            group-hover:scale-125
-            group-hover:rotate-12
-
-            sm:text-5xl
-          "
-        />
-
-        {/* Skill Name */}
-        <span
-          className="
-            absolute -bottom-9
-            left-1/2
-            -translate-x-1/2
-            whitespace-nowrap
-
-            rounded-full
-            border border-cyan-400/20
-            bg-slate-900/90
-            px-3 py-1
-
-            text-[11px]
-            font-bold
-            tracking-wide
-            text-cyan-300
-
-            opacity-0
-            translate-y-2
-
-            transition-all duration-300
-
-            group-hover:translate-y-0
-            group-hover:opacity-100
-          "
-        >
-          {skill.title}
-        </span>
-      </motion.button>
-    ))}
-  </motion.div>
-</div>
+              {/* Skill Info */}
+              <div className="mt-3 w-full text-center">
+                <div className="flex items-center justify-center gap-2">
+                  <Icon icon={skill.icon} className="text-2xl" />
+                  <h3 className="text-base font-bold transition-colors group-hover:text-indigo-600 dark:group-hover:text-cyan-300">
+                    {skill.title}
+                  </h3>
+                </div>
 
 
+                <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span>{skill.category}</span>
+                  <span>•</span>
+                  <span className="font-bold text-indigo-600 dark:text-cyan-400">{skill.level}%</span>
+                </div>
+
+                {/* Level Progress Bar */}
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${skill.level}%` }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, delay: 0.15 + index * 0.03 }}
+                    className={`h-full rounded-full bg-gradient-to-r ${skill.color}`}
+                  />
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </Container>
     </Section>
   );

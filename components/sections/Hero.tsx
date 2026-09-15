@@ -1,15 +1,18 @@
-// "use client";
 "use client";
 
 import Image from "next/image";
 import { ReactTyped } from "react-typed";
-import { motion } from "framer-motion"; // install: npm install framer-motion
+import { motion } from "framer-motion";
 import {
   FaGithub,
   FaLinkedin,
   FaInstagram,
   FaArrowRight,
-  FaDownload,
+  FaCode,
+  FaCheckCircle,
+  FaLaptopCode,
+  FaLayerGroup,
+  FaBolt,
 } from "react-icons/fa";
 
 import Container from "@/components/ui/Container";
@@ -19,378 +22,167 @@ export default function Hero() {
   return (
     <Section
       id="hero"
-      className="relative overflow-hidden min-h-screen flex items-center pt-20 sm:pt-20 lg:pt-19"
+      className="relative flex min-h-[92vh] items-center overflow-hidden pt-24 sm:pt-28 lg:pt-32"
     >
-      {/* Background */}
-
-      <div className="absolute inset-0 -z-20 " />
-
-      {/* Blur Effects */}
-
-      <div className="absolute left-10 top-20 h-72 w-72 rounded-full " />
-
-      <div className="absolute bottom-10 right-10 h-80 w-80 rounded-full " />
+      {/* Subtle Ambient Background Glows */}
+      <div className="pointer-events-none absolute -left-36 top-20 h-[380px] w-[380px] rounded-full bg-indigo-500/10 blur-[130px] dark:bg-indigo-600/15" />
+      <div className="pointer-events-none absolute -right-36 top-36 h-[380px] w-[380px] rounded-full bg-cyan-400/10 blur-[130px] dark:bg-cyan-500/15" />
 
       <Container>
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          {/* Left */}
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column (Content) */}
           <motion.div
-            initial={{
-              opacity: 0,
-              x: -80,
-            }}
-            animate={{
-              opacity: 1,
-              x: 0,
-            }}
-            transition={{
-              duration: 0.9,
-              ease: "easeOut",
-            }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="lg:col-span-7"
           >
-            <span
-              className="
-    inline-flex items-center
-    rounded-full
-    border border-white/15
-    bg-white/[0.06]
-    px-5 py-2.5
-    text-sm font-semibold
-    text-emerald-400
-    shadow-lg shadow-black/10
-    backdrop-blur-xl
-    backdrop-saturate-150
-    transition-all duration-300
-    hover:-translate-y-0.5
-    hover:border-emerald-400/40
-    hover:bg-emerald-400/10
-    hover:text-emerald-300
-    hover:shadow-emerald-500/10
-  "
-            >
-              👋 Welcome to my Portfolio
-            </span>
+            {/* Status Pill */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1.5 shadow-xs backdrop-blur-md dark:border-cyan-400/25 dark:bg-cyan-500/10">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400" />
+              </span>
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-600">
+                Available for new projects
+              </span>
+            </div>
 
-
-            <h2 className="mt-6 text-lg font-medium text-gray-400 dark:text-gray-400 sm:mt-8">
-              <div className="mt-7 flex items-center gap-3 rounded-2xl px-4 py-3">
-                <span className="relative flex h-5 w-5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-5 w-5 rounded-full bg-emerald-500" />
-                </span>
-                Hello I'am
-              </div>
-            </h2>
-
-
-            <h1 className="mt-3 whitespace-nowrap text-4xl font-black tracking-tight  sm:mt-4 sm:text-5xl lg:text-6xl">
-              Aadil{" "}
-              <span className="bg-linear-to-r from-emerald-400 via-cyan-500 to-blue-600 bg-clip-text text-transparent">
-                Pathan
+            {/* Headline */}
+            <h1 className="mt-5 text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
+              Hi, I&apos;m{" "}
+              <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
+                Aadil Pathan
               </span>
             </h1>
 
-
-
-            <h3 className="mt-3 text-2xl font-black tracking-tight text-gray-600 dark:text-gray-400 sm:mt-4 sm:text-3xl">
-              <span className="bg-linear-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
+            {/* Animated Typing Role */}
+            <div className="mt-4 flex items-center gap-2 text-xl font-bold tracking-tight sm:text-3xl dark:text-slate-100">
+              <span className="bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
                 <ReactTyped
                   strings={[
                     "Full Stack Developer",
-                    "React Developer",
-                    "MERN Stack Developer",
+                    "ReactJS Developer",
+                    "Nextjs Developer",
                   ]}
-                  typeSpeed={60}
-                  backSpeed={35}
+                  typeSpeed={50}
+                  backSpeed={30}
                   loop
                 />
               </span>
-            </h3>
+            </div>
 
-            <p className="mt-6 max-w-xl font-bold text-uppercase text-gray-600 dark:text-gray-400 leading-8 sm:mt-8">
-              I create modern, responsive, high-performance websites and web
-              applications using React, Next.js, Node.js, MongoDB, Express and
-              Tailwind CSS. Passionate about building beautiful UI with clean
-              architecture.
+            {/* Bio */}
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
+              Full Stack Engineer specializing in crafting lightning-fast, visually stunning web applications with modern languages, Next.js, Node.js, and interactive 3D WebGL user interfaces.
             </p>
 
-            {/* Buttons */}
-
-            <div className="mt-8 flex flex-wrap gap-4 sm:mt-10 sm:gap-5">
+            {/* CTA Action Buttons */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-3 rounded-xl bg-linear-to-r from-emerald-400 via-cyan-500 to-blue-600 px-5 py-3 font-semibold text-white transition hover:from-emerald-500 hover:via-cyan-600 hover:to-blue-700 sm:px-7 sm:py-4"
+                className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-indigo-500/30 cursor-pointer"
               >
-                View Projects
-
-                <FaArrowRight className="transition group-hover:translate-x-1" />
+                <span>View Projects</span>
+                <FaArrowRight className="text-xs transition-transform group-hover:translate-x-1" />
               </a>
 
               <a
-                href="/resume.pdf"
-                className="flex items-center gap-3 rounded-xl border border-cyan-400 px-5 py-3 font-semibold text-white-600 dark:text-white-100 transition hover:bg-slate-400 sm:px-7 sm:py-4"
+                href="#contact"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-6 py-3.5 text-sm font-bold  shadow-xs backdrop-blur-md transition-all duration-200 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800  dark:hover:border-cyan-400 dark:hover:text-cyan-400 cursor-pointer"
               >
-                <FaDownload />
-
-                Resume
+                <FaCode className="text-indigo-600 dark:text-cyan-400" />
+                <span>Let&apos;s Connect</span>
               </a>
             </div>
 
-            {/* Social */}
-
-            <div className="mt-8 flex items-center gap-4 sm:mt-10 sm:gap-5">
+            {/* Social Links */}
+            <div className="mt-8 flex items-center gap-3">
               <a
-                href="#"
-                className="rounded-full  p-4 text-xl text-white-600 dark:text-white-100 transition hover:bg-cyan-500"
+                href="https://github.com/Aadil092"
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition-all duration-200 hover:scale-105 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400"
+                aria-label="GitHub Profile"
               >
-                <FaGithub />
+                <FaGithub className="text-base" />
               </a>
-
               <a
-                href="#"
-                className="rounded-full p-4 text-xl text-white-600 dark:text-white-100 transition hover:bg-blue-500"
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition-all duration-200 hover:scale-105 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-400 dark:hover:text-indigo-400"
+                aria-label="LinkedIn Profile"
               >
-                <FaLinkedin />
+                <FaLinkedin className="text-base" />
               </a>
-
               <a
-                href="#"
-                className="rounded-full p-4 text-xl text-white-600 dark:text-white-100 transition hover:bg-pink-500"
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition-all duration-200 hover:scale-105 hover:border-purple-400 hover:text-purple-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-purple-400 dark:hover:text-purple-400"
+                aria-label="Instagram Profile"
               >
-                <FaInstagram />
+                <FaInstagram className="text-base" />
               </a>
             </div>
-
-
           </motion.div>
 
-          {/* Right */}
+          {/* Right Column (Avatar Frame) */}
           <motion.div
-            initial={{
-              opacity: 0,
-              scale: 0.7,
-              rotate: -8,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              rotate: 0,
-            }}
-            transition={{
-              duration: 1,
-              delay: 0.2,
-              ease: "backOut",
-            }}
-            className="flex justify-center"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
+            className="flex justify-center lg:col-span-5"
           >
-            <div className="group relative">
+            <div className="relative">
+              {/* Outer Ambient Radial Glow */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-500/20 via-purple-500/15 to-cyan-400/20 blur-2xl dark:from-indigo-500/30 dark:via-purple-500/20 dark:to-cyan-500/30" />
 
-              {/* Main Glow */}
-              <div
-                className="
-        absolute inset-0
-        scale-75
-        rounded-full
-        bg-cyan-500/30
-        blur-[100px]
-        transition-all duration-700
-        group-hover:scale-100
-        group-hover:bg-cyan-400/40
-      "
-              />
-
-              {/* Secondary Glow */}
-              <div
-                className="
-        absolute -right-10 -top-10
-        h-40 w-40
-        rounded-full
-        bg-purple-500/20
-        blur-[80px]
-      "
-              />
-
-              {/* Image Container */}
-              <motion.div
-                whileHover={{
-                  scale: 1.05,
-                  rotate: 1,
-                }}
-                transition={{
-                  type: "spring",
-                  stiffness: 200,
-                  damping: 15,
-                }}
-                className="
-        relative
-        h-[320px]
-        w-[320px]
-        overflow-hidden
-        rounded-full
-        border-2
-        border-cyan-400/40
-        bg-linear-to-br
-        from-cyan-400/10
-        via-blue-500/10
-        to-purple-500/10
-        p-2
-        shadow-[0_0_80px_rgba(34,211,238,0.15)]
-        backdrop-blur-xl
-
-        sm:h-[380px]
-        sm:w-[380px]
-
-        lg:h-[440px]
-        lg:w-[440px]
-
-        transition-all
-        duration-500
-        group-hover:border-cyan-300/70
-        group-hover:shadow-[0_0_100px_rgba(34,211,238,0.25)]
-      "
-              >
-                {/* Image */}
+              {/* Profile Image Frame */}
+              <div className="relative h-64 w-64 overflow-hidden rounded-full border-2 border-indigo-200 bg-white p-2 shadow-xl dark:border-indigo-500/40 dark:bg-[#090d16] sm:h-80 sm:w-80">
                 <Image
                   src="/profile.png"
-                  alt="Aadil Khan - Full Stack Developer"
+                  alt="Aadil Pathan"
                   fill
                   priority
-                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 380px, 440px"
-                  className="
-          rounded-full
-          object-cover
-          transition-transform
-          duration-700
-          group-hover:scale-105
-        "
+                  sizes="(max-width: 640px) 256px, 320px"
+                  className="rounded-full object-cover transition-transform duration-700 hover:scale-105"
                 />
+              </div>
 
-                {/* Image Overlay */}
-                <div
-                  className="
-          pointer-events-none
-          absolute inset-0
-          rounded-full
-          bg-linear-to-t
-          from-slate-950/30
-          via-transparent
-          to-cyan-400/10
-        "
-                />
+              {/* Floating Badge Top-Left */}
+              <motion.div
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -left-2 top-6 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-2 shadow-sm backdrop-blur-xl dark:border-indigo-500/30 dark:bg-[#090d16]/90 sm:-left-4"
+              >
+                <div className="flex items-center gap-2">
+                  <FaCheckCircle className="text-xs text-indigo-600 dark:text-cyan-400" />
+                  <span className="text-xs font-bold text-slate-800 dark:text-white">Full Stack Ready</span>
+                </div>
               </motion.div>
 
-              {/* Floating Title Card */}
+              {/* Floating Badge Bottom-Right */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: 0.8,
-                  duration: 0.6,
-                }}
-                className="
-        absolute
-        -bottom-5
-        left-1/2
-        -translate-x-1/2
-
-        rounded-2xl
-        border border-white/15
-        bg-white/10
-        px-6 py-3
-
-        shadow-2xl
-        backdrop-blur-xl
-        backdrop-saturate-150
-
-        transition-all
-        duration-300
-
-        group-hover:border-cyan-400/30
-        group-hover:bg-white/15
-        group-hover:shadow-cyan-500/20
-
-        whitespace-nowrap
-      "
+                animate={{ y: [0, 5, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -bottom-2 -right-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-2 shadow-sm backdrop-blur-xl dark:border-cyan-400/40 dark:bg-[#090d16]/90 sm:-right-4"
               >
-                <p className="text-center text-sm font-bold ">
-                  Aadil Pathan
+                <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+                  Core Technologies
                 </p>
-
-                
-              </motion.div>
-
-              {/* Floating Tech Badge */}
-              <motion.div
-                animate={{
-                  y: [0, -8, 0],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="
-        absolute
-        -left-6
-        top-10
-        hidden
-        rounded-2xl
-        border border-white/10
-        bg-white/10
-        px-4 py-3
-        shadow-xl
-        backdrop-blur-xl
-        sm:block
-      "
-              >
-                <p className="text-xs font-medium">
-                  Building with
+                <p className="text-xs font-bold text-slate-800 dark:text-white">
+                  Next.js 16 • React.js
                 </p>
-
-                <p className="mt-1 text-sm font-bold text-blue-500">
-                  React • Next.js
-                </p>
-              </motion.div>
-
-              {/* Floating Available Badge */}
-              <motion.div
-                animate={{
-                  y: [0, 8, 0],
-                }}
-                transition={{
-                  duration: 3.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="
-        absolute
-        -right-5
-        bottom-16
-        hidden
-        items-center
-        gap-2
-        rounded-2xl
-        border border-emerald-400/20
-        bg-white/10
-        px-4 py-3
-        shadow-xl
-        backdrop-blur-xl
-        sm:flex
-      "
-              >
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                </span>
-
-                <span className="text-xs font-bold ">
-                  Available
-                </span>
               </motion.div>
             </div>
           </motion.div>
         </div>
+
+
       </Container>
     </Section>
   );
 }
+
