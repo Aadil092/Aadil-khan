@@ -25,12 +25,12 @@ export default function Section({
       {(title || subtitle) && (
         <div className="mb-8">
           {subtitle && (
-            <p className="text-sm font-semibold tracking-wide text-(foreground)/60">
+            <p className="text-sm font-semibold tracking-wide text-foreground/60">
               {subtitle}
             </p>
           )}
           {title && (
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-(foreground) sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {title}
             </h2>
           )}

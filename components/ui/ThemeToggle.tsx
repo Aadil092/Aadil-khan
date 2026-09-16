@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { FaSun, FaMoon } from "react-icons/fa";
 
-export default function ThemeToggle() {
+export default function ThemeToggle({
+  className = "",
+}: {
+  className?: string;
+}) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
 
@@ -27,7 +31,7 @@ export default function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <div className="h-9 w-9 rounded-xl border border-slate-200 bg-white/80 dark:border-white/10 dark:bg-white/5" />
+      <div className={`h-8 w-8 sm:h-9 sm:w-9 rounded-full ${className}`} />
     );
   }
 
@@ -35,14 +39,22 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-700 shadow-sm backdrop-blur-md transition-all duration-300 hover:border-indigo-400 hover:text-indigo-600 hover:scale-105 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-cyan-400"
+      className={`
+        flex h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 items-center justify-center
+        rounded-full
+        text-slate-700 dark:text-amber-400
+        hover:bg-slate-100 dark:hover:bg-slate-800/80
+        transition-all duration-300
+        cursor-pointer
+        ${className}
+      `}
       aria-label="Toggle light or dark theme"
       title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
       {theme === "dark" ? (
-        <FaSun className="text-sm text-amber-400" />
+        <FaSun className="text-sm sm:text-base text-amber-400 transition-transform hover:rotate-45" />
       ) : (
-        <FaMoon className="text-sm text-indigo-600" />
+        <FaMoon className="text-sm sm:text-base text-indigo-600 transition-transform hover:-rotate-12" />
       )}
     </button>
   );

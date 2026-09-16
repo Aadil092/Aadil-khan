@@ -151,11 +151,11 @@ export default function Skills() {
       : SKILLS_LIST.filter((s) => s.category === activeTab);
 
   return (
-    <Section id="skills" className="relative py-20">
+    <Section id="skills" className="relative py-16 sm:py-20 lg:py-24">
       <Container>
         {/* Section Header */}
         <div className="text-center">
-          <span className="inline-2locbg-indigo-50k rounded-full border border-indigo-400  px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider  text-indigo-600 dark:text-cyan-600">
+          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-cyan-600">
             SKILLS
           </span>
 
@@ -172,16 +172,15 @@ export default function Skills() {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
           {CATEGORIES.map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`rounded-xl px-4 py-2 text-xs 
-                font-bold transition-all duration-  200 ${activeTab === tab
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 scale-105 dark:bg-gradient-to-r dark:from-indigo-500 dark:to-cyan-500"
-                  : "border border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 text-slate-700 hover:bg-slate-50 hover:border-indigo-300 "
+              className={`rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${activeTab === tab
+                ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 scale-105 dark:bg-gradient-to-r dark:from-indigo-500 dark:to-cyan-500"
+                : "border border-slate-200 dark:border-slate-800 "
                 }`}
             >
               {tab}
@@ -190,7 +189,7 @@ export default function Skills() {
         </div>
 
         {/* 3D Icosahedron Balls Clean Grid */}
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
           {filteredSkills.map((skill, index) => (
             <motion.div
               key={skill.title}
@@ -198,10 +197,10 @@ export default function Skills() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, delay: index * 0.03 }}
-              className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90  p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400  dark:hover:border-cyan-400/50"
+              className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400 hover:shadow-lg dark:border-slate-800/80 dark:hover:border-cyan-400/50"
             >
               {/* 3D Three.js Icosahedron Ball */}
-              <div className="relative flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+              <div className="relative flex h-32 w-32 xs:h-36 xs:w-36 sm:h-40 sm:w-40 items-center justify-center">
                 <SkillIcosahedron
                   title={skill.title}
                   iconName={skill.icon}
@@ -213,21 +212,20 @@ export default function Skills() {
               {/* Skill Info */}
               <div className="mt-3 w-full text-center">
                 <div className="flex items-center justify-center gap-2">
-                  <Icon icon={skill.icon} className="text-2xl" />
-                  <h3 className="text-base font-bold transition-colors group-hover:text-indigo-600 dark:group-hover:text-cyan-300">
+                  <Icon icon={skill.icon} className="text-xl sm:text-2xl" />
+                  <h3 className="text-sm sm:text-base font-bold transition-colors">
                     {skill.title}
                   </h3>
                 </div>
 
-
                 <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
                   <span>{skill.category}</span>
                   <span>•</span>
-                  <span className="font-bold text-indigo-600 dark:text-cyan-400">{skill.level}%</span>
+                  {/* <span className="font-bold text-indigo-600 dark:text-cyan-400">{skill.level}%</span> */}
                 </div>
 
                 {/* Level Progress Bar */}
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                {/* <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                   <motion.div
                     initial={{ width: 0 }}
                     whileInView={{ width: `${skill.level}%` }}
@@ -235,7 +233,7 @@ export default function Skills() {
                     transition={{ duration: 0.8, delay: 0.15 + index * 0.03 }}
                     className={`h-full rounded-full bg-gradient-to-r ${skill.color}`}
                   />
-                </div>
+                </div> */}
               </div>
             </motion.div>
           ))}

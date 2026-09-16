@@ -29,33 +29,33 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: index * 0.08 }}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-4 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400 hover:shadow-xl dark:border-slate-800/90 dark:bg-[#090d16]/85 dark:hover:border-cyan-400/50 sm:p-5"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 p-4 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400 hover:shadow-xl dark:border-slate-800/90 dark:hover:border-cyan-400/50 sm:p-5"
     >
       {/* Project Image Frame */}
-      <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 sm:h-56">
+      <div className="relative h-44 xs:h-48 sm:h-56 w-full overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 ">
         <Image
           src={project.image}
           alt={project.title}
           fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-30 transition-opacity duration-300 group-hover:opacity-10 dark:from-[#030712]/80 dark:opacity-50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-30 transition-opacity duration-300 group-hover:opacity-10 dark:opacity-50" />
       </div>
 
       {/* Content */}
       <div className="mt-4 flex flex-1 flex-col justify-between">
         <div>
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-cyan-300 sm:text-xl">
+            <h3 className="text-base sm:text-lg lg:text-xl font-bold tracking-tight transition-colors">
               {project.title}
             </h3>
-            <span className="font-mono text-xs font-bold text-indigo-600 dark:text-cyan-400">
+            <span className="font-mono text-xs font-bold ">
               #{String(index + 1).padStart(2, "0")}
             </span>
           </div>
 
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-xs sm:text-sm leading-relaxed ">
             {project.description}
           </p>
 
@@ -64,7 +64,7 @@ function ProjectCard({
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                className="bg-gradient-to-r border border-slate-200/80 dark:border-slate-800/90 dark:hover:from-cyan-400 dark:hover:via-purple-400 dark:hover:to-indigo-400 px-2.5 py-0.5 rounded-lg font-mono text-[10px] sm:text-[11px] font-semibold"
               >
                 {tag}
               </span>
@@ -133,11 +133,11 @@ export default function Projects() {
   );
 
   return (
-    <Section id="projects" className="relative py-20 sm:py-24">
+    <Section id="projects" className="relative py-16 sm:py-20 lg:py-24">
       <Container>
         {/* Section Header */}
         <div className="text-center">
-          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider  text-indigo-600 dark:text-cyan-600">
+          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
             PORTFOLIO // SELECTED WORKS
           </span>
 
@@ -153,8 +153,8 @@ export default function Projects() {
           </p>
         </div>
 
-        {/* Projects Grid */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Projects Grid: 1 col on mobile, 2 col on tablet (md), 3 col on laptop/desktop (lg) */}
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, index) => (
             <ProjectCard key={project.title} project={project} index={index} />
           ))}

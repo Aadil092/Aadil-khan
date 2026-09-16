@@ -29,8 +29,8 @@ export default function SkillIcosahedron({
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 160;
-    const height = container.clientHeight || 160;
+    let width = container.clientWidth || 140;
+    let height = container.clientHeight || 140;
 
     // 1. Scene & Perspective Camera
     const scene = new THREE.Scene();
@@ -44,8 +44,22 @@ export default function SkillIcosahedron({
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
+
+    // Dynamic resize handler for mobile rotation and responsive breakpoints
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const newWidth = entry.contentRect.width;
+        const newHeight = entry.contentRect.height;
+        if (newWidth > 0 && newHeight > 0) {
+          camera.aspect = newWidth / newHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(newWidth, newHeight);
+        }
+      }
+    });
+    resizeObserver.observe(container);
 
     // 3. Icosahedron Geometry Mesh
     const geometry = new THREE.IcosahedronGeometry(2.15, 1);
@@ -314,6 +328,7 @@ export default function SkillIcosahedron({
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
 
+      resizeObserver.disconnect();
       geometry.dispose();
       wireGeometry.dispose();
       material.dispose();
@@ -331,7 +346,7 @@ export default function SkillIcosahedron({
   return (
     <div
       ref={mountRef}
-      className="relative flex h-36 w-36 cursor-grab items-center justify-center active:cursor-grabbing sm:h-44 sm:w-44 select-none"
+      className="relative flex h-32 w-32 xs:h-36 xs:w-36 sm:h-40 sm:w-40 cursor-grab items-center justify-center active:cursor-grabbing select-none"
     />
   );
 }

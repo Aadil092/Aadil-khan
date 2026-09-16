@@ -1,28 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { FaHome, FaCode, FaFolderOpen, FaEnvelope } from "react-icons/fa";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
-type NavItem = { id: string; label: string };
+type NavItem = {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
 
 const items: NavItem[] = [
-  { id: "hero", label: "Home" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
+  { id: "hero", label: "Home", icon: FaHome },
+  { id: "skills", label: "Skills", icon: FaCode },
+  { id: "projects", label: "Projects", icon: FaFolderOpen },
+  { id: "contact", label: "Contact", icon: FaEnvelope },
 ];
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState<string>("hero");
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
     const ids = items.map((x) => x.id);
     const els = ids
       .map((id) => document.getElementById(id))
@@ -42,13 +41,11 @@ export default function Navbar() {
 
     els.forEach((el) => io.observe(el));
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       io.disconnect();
     };
   }, []);
 
   const onNav = (id: string) => {
-    setMobileOpen(false);
     const element = document.getElementById(id);
     if (element) {
       const topOffset = element.getBoundingClientRect().top + window.pageYOffset - 80;
@@ -57,171 +54,123 @@ export default function Navbar() {
   };
 
   return (
-    <header className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${scrolled ? "py-3" : "py-4 sm:py-5"}`}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div
+    <>
+      {/* Fixed Left Top Brand / Logo Button (Optimized for Light & Dark Mode) */}
+      <div className="fixed left-3 top-3 sm:left-6 sm:top-4 z-50">
+        <button
+          type="button"
+          onClick={() => onNav("hero")}
           className="
-            flex items-center justify-between
-            rounded-2xl
-            border border-slate-200/90
-           
-            px-4 py-2.5 sm:px-5 sm:py-3
-            shadow-sm
-            backdrop-blur-xl
+            group flex items-center gap-2 sm:gap-2.5
+            rounded-full
+            border border-slate-200/90 dark:border-slate-800/90
+            p-1.5 pr-3 sm:px-3 sm:py-1.5
+            shadow-md shadow-slate-200/50 dark:shadow-none
+            backdrop-blur-2xl
+            transition-all duration-300
+            hover:border-indigo-400 hover:shadow-lg hover:scale-[1.02]
+            dark:hover:border-cyan-500
+            cursor-pointer
+          "
+          aria-label="Aadil.dev - Back to Top"
+        >
+          {/* Logo Frame: Uses light-optimized logo in light mode and dark logo in dark mode */}
+          <div
+            className="
+              relative
+              h-7 w-7 sm:h-8 sm:w-8
+              shrink-0
+              overflow-hidden
+              rounded-full
+              border border-indigo-200/80 dark:border-cyan-500/40
+              shadow-xs
+              transition-transform duration-300
+              group-hover:scale-105
+              group-hover:rotate-3
+            "
+          >
+            <Image
+              src="/logo.jpg"
+              alt="Aadil Dev Logo"
+              fill
+              sizes="32px"
+              className="object-cover dark:hidden"
+              priority
+            />
+            <Image
+              src="/dark-logo.jpg"
+              alt="Aadil Dev Logo"
+              fill
+              sizes="32px"
+              className="object-cover hidden dark:block"
+              priority
+            />
+          </div>
+
+          <span className="hidden sm:inline text-xs sm:text-sm font-black tracking-tight pr-0.5">
+            Aadil{" "}
+            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">
+              .dev
+            </span>
+          </span>
+        </button>
+      </div>
+
+      {/* Fixed Centered Rounded Dock with Icons (Optimized for Light & Dark Mode) */}
+      <header className="fixed left-1/2 top-3 sm:top-4 -translate-x-1/2 z-50">
+        <nav
+          className="
+            flex items-center gap-1 sm:gap-1.5
+            rounded-full
+            border border-slate-200/90 dark:border-slate-800/90
+      
+            p-1.5 sm:p-2
+            shadow-lg shadow-slate-300/40 dark:shadow-none
+            backdrop-blur-2xl
             transition-all duration-300
             hover:border-indigo-400/50
-            hover:shadow-md
-           
             dark:hover:border-cyan-500/40
           "
         >
-          {/* Logo */}
-          <button
-            type="button"
-            onClick={() => onNav("hero")}
-            className="group flex items-center gap-3 cursor-pointer"
-          >
-            <div
-              className="
-                flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center
-                rounded-xl
-                bg-gradient-to-br
-                from-indigo-600
-                via-purple-600
-                to-cyan-500
-                text-sm sm:text-base
-                font-black
-                text-white
-                shadow-md
-                shadow-indigo-500/20
-                transition-transform duration-300
-                group-hover:scale-105
-                group-hover:rotate-2
-              "
-            >
-              A
-            </div>
-
-            <div className="text-left">
-              <span className="text-base sm:text-lg font-black tracking-tight ">
-                Aadil{" "}
-                <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
-                  .dev
-                </span>
-              </span>
-            </div>
-          </button>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 md:flex">
-            {items.map((it) => (
+          {items.map((it) => {
+            const IconComp = it.icon;
+            const isActive = active === it.id;
+            return (
               <button
                 key={it.id}
                 type="button"
                 onClick={() => onNav(it.id)}
+                title={it.label}
+                aria-label={it.label}
                 className={`
-                  relative rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer
-                  ${active === it.id
-                    ? "text-indigo-200 font-bold dark:bg-indigo-500/45 dark:text-cyan-100"
-                    : "text-slate-800 hover:text-indigo-600 hover:bg-indigo-100/20 dark:text-slate-400 dark:hover:bg-indigo-500/10 dark:hover:text-cyan-400"
+                  group relative flex h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 items-center justify-center
+                  rounded-full
+                  transition-all duration-300 cursor-pointer
+                  ${isActive
+                    ? "bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white shadow-md shadow-indigo-500/30 scale-105"
+                    : "hover:bg-gradient-to-tr from-indigo-600 to-cyan-500 shadow-md shadow-indigo-500/30 scale-105"
                   }
                 `}
               >
-                {it.label}
+                <IconComp className="text-sm sm:text-base transition-transform duration-200 group-hover:scale-110" />
+
+                {/* Floating Tooltip */}
+                <span className="pointer-events-none absolute -bottom-8 rounded-lg  px-2 py-0.5 text-[10px] font-semibold opacity-0 shadow-md backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">
+                  {it.label}
+                </span>
               </button>
-            ))}
+            );
+          })}
 
-            {/* Theme Toggle */}
-            <div className="ml-2 border-l border-slate-200 pl-3 dark:border-slate-800">
-              <ThemeToggle />
-            </div>
-          </nav>
+          <div className="mx-0.5 sm:mx-1 h-5 w-px bg-slate-200 dark:bg-slate-800" />
 
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Theme Toggle Button */}
+          <div className="flex items-center">
             <ThemeToggle />
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((s) => !s)}
-              className="
-                flex h-9 w-9 items-center justify-center
-                rounded-xl
-                border border-slate-200
-                bg-white
-                text-slate-700
-                transition-all duration-200
-                hover:border-indigo-400
-                hover:text-indigo-600
-                dark:border-slate-800
-                dark:bg-slate-900
-                dark:text-slate-200
-                dark:hover:border-cyan-400
-                dark:hover:text-cyan-400
-              "
-              aria-expanded={mobileOpen}
-              aria-label="Toggle navigation menu"
-            >
-              {mobileOpen ? (
-                <span className="text-base font-bold">✕</span>
-              ) : (
-                <div className="space-y-1">
-                  <span className="block h-0.5 w-4 bg-current" />
-                  <span className="block h-0.5 w-4 bg-current" />
-                  <span className="block h-0.5 w-4 bg-current" />
-                </div>
-              )}
-            </button>
           </div>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileOpen && (
-          <div
-            className="
-              mt-2
-              overflow-hidden
-              rounded-2xl
-              border border-slate-200
-              bg-white/95
-              p-3
-              shadow-xl
-              backdrop-blur-2xl
-              dark:border-slate-800
-              dark:bg-[#090d16]/95
-              md:hidden
-            "
-          >
-            <nav className="space-y-1">
-              {items.map((it) => (
-                <button
-                  key={it.id}
-                  type="button"
-                  onClick={() => onNav(it.id)}
-                  className={`
-                    flex w-full items-center justify-between
-                    rounded-xl
-                    px-4 py-2.5
-                    text-left
-                    text-sm font-semibold
-                    transition-all duration-200
-                    ${active === it.id
-                      ? "bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 dark:bg-indigo-500/20 dark:text-cyan-300 dark:border-indigo-500/30"
-                      : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50"
-                    }
-                  `}
-                >
-                  <span>{it.label}</span>
-                  {active === it.id && (
-                    <span className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400 shadow-xs" />
-                  )}
-                </button>
-              ))}
-            </nav>
-          </div>
-        )}
-      </div>
-    </header>
+        </nav>
+      </header>
+    </>
   );
 }
 

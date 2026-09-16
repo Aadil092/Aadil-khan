@@ -17,10 +17,15 @@ export default function CustomCursor() {
   const smoothY = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    // Only enable on non-touch devices
-    const isTouchDevice =
-      "ontouchstart" in window || navigator.maxTouchPoints > 0;
-    if (isTouchDevice) return;
+    // Check if the device has a precision pointing device (laptop/desktop mouse or trackpad)
+    // On touch-first devices (smartphones & tablets), custom cursor should remain disabled
+    const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+    const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+
+    if (!hasFinePointer && hasTouch) {
+      setIsVisible(false);
+      return;
+    }
 
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
@@ -43,10 +48,10 @@ export default function CustomCursor() {
 
     const handleMouseLeave = () => setIsVisible(false);
 
-    window.addEventListener("mousemove", moveCursor);
-    window.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mouseup", handleMouseUp);
-    window.addEventListener("mouseover", handleMouseOver);
+    window.addEventListener("mousemove", moveCursor, { passive: true });
+    window.addEventListener("mousedown", handleMouseDown, { passive: true });
+    window.addEventListener("mouseup", handleMouseUp, { passive: true });
+    window.addEventListener("mouseover", handleMouseOver, { passive: true });
     document.body.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {

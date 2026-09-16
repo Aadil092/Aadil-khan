@@ -121,19 +121,19 @@ Thank you.`;
   }
 
   return (
-    <Section id="contact" className="relative py-20 sm:py-24">
+    <Section id="contact" className="relative py-16 sm:py-20 lg:py-24">
       {/* Background Glows */}
-      <div className="pointer-events-none absolute -left-36 bottom-10 h-80 w-80 rounded-full bg-indigo-500/10 blur-[130px] dark:bg-indigo-600/10" />
-      <div className="pointer-events-none absolute -right-36 bottom-10 h-80 w-80 rounded-full bg-cyan-400/10 blur-[130px] dark:bg-cyan-500/10" />
+      <div className="pointer-events-none absolute -left-28 bottom-10 h-64 w-64 sm:-left-36 sm:h-80 sm:w-80 rounded-full bg-indigo-500/10 blur-[100px] sm:blur-[130px] dark:bg-indigo-600/10" />
+      <div className="pointer-events-none absolute -right-28 bottom-10 h-64 w-64 sm:-right-36 sm:h-80 sm:w-80 rounded-full bg-cyan-400/10 blur-[100px] sm:blur-[130px] dark:bg-cyan-500/10" />
 
       <Container className="px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="mx-auto mb-12 text-center">
-          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider  text-indigo-600 dark:text-cyan-600">
+        <div className="mx-auto mb-10 sm:mb-12 text-center">
+          <span className="inline-block rounded-full border border-indigo-400 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
             GET IN TOUCH // CONTACT
           </span>
 
-          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
+          <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
             Let&apos;s Build{" "}
             <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
               Something Great
@@ -145,36 +145,36 @@ Thank you.`;
           </p>
         </div>
 
-        {/* Main Grid */}
+        {/* Main Grid: stacked on mobile/tablet, 2-col vs 3-col on laptop */}
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-5">
           {/* Contact Information Card */}
           <div className="lg:col-span-2">
-            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 p-6 shadow-sm backdrop-blur-xl dark:border-slate-800/90 sm:p-7">
+            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90  p-5 shadow-sm backdrop-blur-xl dark:border-slate-800/90 sm:p-7">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+                <span className="text-xs font-bold uppercase tracking-wider">
                   Connect Directly
                 </span>
 
-                <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tights">
+                <h3 className="mt-2 text-lg sm:text-2xl font-black tracking-tight">
                   Let&apos;s talk about your next project
                 </h3>
 
-                <p className="mt-3 text-sm leading-relaxed ">
+                <p className="mt-2.5 text-xs sm:text-sm leading-relaxed">
                   Available for freelance work, full-time engineering roles, and open-source collaborations.
                 </p>
 
-                <div className="mt-6 space-y-3.5">
+                <div className="mt-6 space-y-3 sm:space-y-3.5">
                   {/* Email Card with Copy button */}
-                  <div className="group flex items-center justify-between rounded-2xl border border-slate-200 p-3.5 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900/60 ">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-cyan-400">
-                        <FaEnvelope className="text-base" />
+                  <div className="group flex items-center justify-between rounded-2xl bg-indigo-500/10 p-2 rounded-md">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+                        <FaEnvelope className="text-sm sm:text-base" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-wider">
+                        <p className="text-[10px] font-bold uppercase tracking-wider ">
                           Email
                         </p>
-                        <p className="truncate text-xs font-semibold  sm:text-sm">
+                        <p className="truncate text-xs  sm:text-sm">
                           aadilkhan53792@gmail.com
                         </p>
                       </div>
@@ -183,22 +183,22 @@ Thank you.`;
                       type="button"
                       onClick={copyEmail}
                       title="Copy Email"
-                      className="ml-2 cursor-pointer"
+                      className="bg-indigo-900 p-2 rounded-md hover:bg-indigo-800 text-white"
                     >
-                      {copied ? <FaCheck className="text-emerald-500" /> : <FaCopy className="text-xs" />}
+                      {copied ? <FaCheck className="text-emerald-500 text-xs" /> : <FaCopy className="text-xs" />}
                     </button>
                   </div>
 
                   {/* Location Card */}
-                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
-                      <FaMapMarkerAlt className="text-base" />
+                  <div className="flex items-center gap-2.5 sm:gap-3 rounded-2xl bg-indigo-500/10 p-2 rounded-mds">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+                      <FaMapMarkerAlt className="text-sm sm:text-base" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-700 ">
+                      <p className="text-[10px] font-bold uppercase tracking-wider">
                         Location
                       </p>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                      <p className="text-xs font-semibold sm:text-sm">
                         Vadodara, Gujarat, India
                       </p>
                     </div>
@@ -207,15 +207,15 @@ Thank you.`;
               </div>
 
               {/* Status Badge */}
-              <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 dark:border-indigo-500/30 dark:bg-indigo-500/10">
+              {/* <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 sm:px-4 sm:py-2.5 dark:border-indigo-500/30 dark:bg-indigo-500/10">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500 dark:bg-cyan-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400" />
                 </span>
-                <span className="text-xs font-bold text-indigo-700 dark:text-cyan-300">
+                <span className="text-[11px] sm:text-xs font-bold">
                   Ready for Immediate Onboarding
                 </span>
-              </div>
+              </div> */}
             </div>
           </div>
 
@@ -223,13 +223,13 @@ Thank you.`;
           <div className="lg:col-span-3">
             <form
               onSubmit={(e) => e.preventDefault()}
-              className="relative rounded-3xl border border-slate-200/90 p-6 shadow-sm backdrop-blur-xl dark:border-slate-800/90  sm:p-7"
+              className="relative rounded-3xl border border-slate-200/90  p-5 shadow-sm backdrop-blur-xl dark:border-slate-800/90 sm:p-7"
             >
               <div className="mb-5">
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
+                <h3 className="text-lg sm:text-2xl font-bold tracking-tight">
                   Send a Message
                 </h3>
-                <p className="mt-1 text-sm">
+                <p className="mt-1 text-xs sm:text-sm ">
                   Fill in your details below and choose WhatsApp or Gmail to send.
                 </p>
               </div>
@@ -249,7 +249,7 @@ Thank you.`;
                       setStatus("idle");
                     }}
                     placeholder="Alex Smith"
-                    className="mt-1.5 w-full rounded-xl border border-slate-200  px-3.5 py-2.5 text-sm placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm  placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
                   />
                 </label>
 
@@ -266,7 +266,7 @@ Thank you.`;
                       setStatus("idle");
                     }}
                     placeholder="alex@example.com"
-                    className="mt-1.5 w-full rounded-xl border border-slate-200  px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm  placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
                   />
                 </label>
               </div>
@@ -277,7 +277,7 @@ Thank you.`;
                   <span className="text-xs font-semibold uppercase tracking-wider">
                     Project Details
                   </span>
-                  <span className="font-mono text-xs">
+                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     {message.length}/500
                   </span>
                 </div>
@@ -291,7 +291,7 @@ Thank you.`;
                   }}
                   rows={4}
                   placeholder="Tell me about your project scope, timeline, and goals..."
-                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-200  px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800  dark:focus:border-cyan-400"
+                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-200  px-3.5 py-2.5 text-base sm:text-sm  placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:placeholder-slate-500 dark:focus:border-cyan-400"
                 />
               </label>
 
@@ -315,7 +315,7 @@ Thank you.`;
                   type="button"
                   disabled={!canSend || status === "sending"}
                   onClick={() => handleSend("whatsapp")}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 border border-emerald-300 px-5 py-3 text-xs font-bold text-emerald-700 transition-all duration-200 hover:bg-emerald-600 hover:text-white hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-500 cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-100 px-5 py-3 text-xs font-bold text-emerald-700 transition-all duration-200 hover:bg-emerald-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-800/95 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-500 cursor-pointer"
                 >
                   <FaWhatsapp className="text-base" />
                   <span>Send via WhatsApp</span>

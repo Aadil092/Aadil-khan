@@ -10,8 +10,11 @@ export const metadata: Metadata = {
   description:
     "Full Stack Developer portfolio featuring modern 3D UI, Three.js interactive skills, Next.js, and high-performance web architectures.",
   icons: {
-    icon: "protfolio.svg",
-    shortcut: "protfolio.svg",
+    icon: [
+      { url: "/protfolio.svg", type: "image/svg+xml" },
+      { url: "/dark-logo.jpg" },
+    ],
+    shortcut: "/protfolio.svg",
     apple: "/protfolio.svg",
   },
 };
@@ -27,6 +30,11 @@ export default function RootLayout({
       data-theme="light"
       className="h-full antialiased"
     >
+      <head>
+        <link rel="icon" href="/protfolio.svg" type="image/svg+xml" />
+        <link rel="alternate icon" href="/dark-logo.jpg" />
+        <link rel="apple-touch-icon" href="/protfolio.svg" />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
         <CustomCursor />
         {children}

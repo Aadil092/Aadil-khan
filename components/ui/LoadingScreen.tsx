@@ -68,22 +68,22 @@ export default function LoadingScreen() {
           </div>
 
           {/* Center Main 1 to 100 Counter */}
-          <div className="relative z-10 my-auto flex flex-col items-center justify-center text-center">
+          <div className="relative z-10 my-auto flex flex-col items-center justify-center text-center px-4">
             <div className="relative flex items-baseline justify-center">
               <motion.span
-                className="font-mono text-7xl font-black tracking-tighter sm:text-9xl md:text-[11rem] bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent tabular-nums drop-shadow-[0_0_40px_rgba(255,255,255,0.15)]"
+                className="font-mono text-6xl xs:text-7xl sm:text-9xl md:text-[10rem] lg:text-[11rem] font-black tracking-tighter bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent tabular-nums drop-shadow-[0_0_40px_rgba(255,255,255,0.15)]"
               >
                 {progress}
               </motion.span>
-              <span className="ml-2 font-mono text-2xl font-bold text-cyan-400 sm:text-4xl md:text-5xl">
+              <span className="ml-1 sm:ml-2 font-mono text-xl xs:text-2xl sm:text-4xl md:text-5xl font-bold text-cyan-400">
                 %
               </span>
             </div>
 
             {/* Status text */}
-            <div className="mt-4 flex items-center gap-3">
-              <div className="h-px w-6 bg-cyan-400/50" />
-              <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-400">
+            <div className="mt-3 sm:mt-4 flex items-center justify-center gap-2 sm:gap-3 max-w-full">
+              <div className="h-px w-4 sm:w-6 bg-cyan-400/50 shrink-0" />
+              <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.3em] text-slate-400 truncate">
                 {progress < 30
                   ? "INITIALIZING INTERFACE"
                   : progress < 70
@@ -92,7 +92,7 @@ export default function LoadingScreen() {
                   ? "PREPARING ASSETS"
                   : "WELCOME"}
               </p>
-              <div className="h-px w-6 bg-purple-400/50" />
+              <div className="h-px w-4 sm:w-6 bg-purple-400/50 shrink-0" />
             </div>
           </div>
 
