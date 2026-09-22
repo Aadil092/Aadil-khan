@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { Icon } from "@iconify/react";
 
 interface SkillIcosahedronProps {
   title: string;
@@ -9,6 +10,25 @@ interface SkillIcosahedronProps {
   colorHex: string;
   accentColor?: string;
   delayOffset?: number;
+  isPriority?: boolean;
+}
+
+// Global active WebGL context manager to strictly prevent "Too many active WebGL contexts"
+let activeWebGLCount = 0;
+const MAX_CONCURRENT_WEBGL = 6;
+
+function checkWebGLSupport(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl =
+      canvas.getContext("webgl2") ||
+      canvas.getContext("webgl") ||
+      canvas.getContext("experimental-webgl");
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
 }
 
 export default function SkillIcosahedron({
@@ -17,130 +37,145 @@ export default function SkillIcosahedron({
   colorHex = "#6366f1",
   accentColor = "#22d3ee",
   delayOffset = 0,
+  isPriority = false,
 }: SkillIcosahedronProps) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const [useFallback, setUseFallback] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+
   const isHoveredRef = useRef(false);
   const isDraggingRef = useRef(false);
   const mousePosRef = useRef({ x: 0, y: 0 });
   const targetRotationRef = useRef({ x: 0, y: 0 });
   const velocityRef = useRef({ x: 0.006, y: 0.009 });
 
+  // 1. Viewport Intersection Observer: Only load 3D when in viewport
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
+    if (typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.15, rootMargin: "50px" }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  // 2. Three.js WebGL Lifecycle with Context Quota Protection
+  useEffect(() => {
+    if (!isVisible) return;
+
+    if (!checkWebGLSupport()) {
+      setUseFallback(true);
+      return;
+    }
+
+    // Limit active WebGL contexts to prevent Chrome GPU context crash (sad face ☹)
+    if (!isPriority && activeWebGLCount >= MAX_CONCURRENT_WEBGL) {
+      setUseFallback(true);
+      return;
+    }
+
+    const container = mountRef.current;
+    if (!container) return;
+
+    activeWebGLCount++;
+    setUseFallback(false);
+
     let width = container.clientWidth || 140;
     let height = container.clientHeight || 140;
 
-    // 1. Scene & Perspective Camera
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = 7.8;
+    let renderer: THREE.WebGLRenderer | null = null;
+    let animationId = 0;
+    let resizeObserver: ResizeObserver | null = null;
 
-    // 2. High-Performance WebGL Renderer
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    container.appendChild(renderer.domElement);
+    let geometry: THREE.IcosahedronGeometry | null = null;
+    let wireGeometry: THREE.IcosahedronGeometry | null = null;
+    let material: THREE.MeshStandardMaterial | null = null;
+    let wireMaterial: THREE.MeshBasicMaterial | null = null;
+    let texture: THREE.CanvasTexture | null = null;
+    let spriteMat: THREE.SpriteMaterial | null = null;
 
-    // Dynamic resize handler for mobile rotation and responsive breakpoints
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const newWidth = entry.contentRect.width;
-        const newHeight = entry.contentRect.height;
-        if (newWidth > 0 && newHeight > 0) {
-          camera.aspect = newWidth / newHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(newWidth, newHeight);
+    try {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.z = 7.8;
+
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "default",
+      });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      container.appendChild(renderer.domElement);
+
+      const handleContextLost = (e: Event) => {
+        e.preventDefault();
+        cancelAnimationFrame(animationId);
+        setUseFallback(true);
+      };
+      renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
+
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const newW = entry.contentRect.width;
+          const newH = entry.contentRect.height;
+          if (newW > 0 && newH > 0 && renderer) {
+            camera.aspect = newW / newH;
+            camera.updateProjectionMatrix();
+            renderer.setSize(newW, newH);
+          }
         }
-      }
-    });
-    resizeObserver.observe(container);
+      });
+      resizeObserver.observe(container);
 
-    // 3. Icosahedron Geometry Mesh
-    const geometry = new THREE.IcosahedronGeometry(2.15, 1);
-    const wireGeometry = new THREE.IcosahedronGeometry(2.18, 1);
+      // Geometry & Materials
+      geometry = new THREE.IcosahedronGeometry(2.15, 1);
+      wireGeometry = new THREE.IcosahedronGeometry(2.18, 1);
 
-    const mainColor = new THREE.Color(colorHex);
-    const highlightColor = new THREE.Color(accentColor);
+      const mainColor = new THREE.Color(colorHex);
+      const highlightColor = new THREE.Color(accentColor);
 
-    const material = new THREE.MeshStandardMaterial({
-      color: mainColor,
-      flatShading: true,
-      roughness: 0.2,
-      metalness: 0.25,
-      emissive: mainColor.clone().multiplyScalar(0.18),
-    });
+      material = new THREE.MeshStandardMaterial({
+        color: mainColor,
+        flatShading: true,
+        roughness: 0.2,
+        metalness: 0.25,
+        emissive: mainColor.clone().multiplyScalar(0.18),
+      });
 
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
 
-    // Glowing outer cyber wireframe
-    const wireMaterial = new THREE.MeshBasicMaterial({
-      color: highlightColor,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.35,
-    });
-    const wireMesh = new THREE.Mesh(wireGeometry, wireMaterial);
-    scene.add(wireMesh);
+      wireMaterial = new THREE.MeshBasicMaterial({
+        color: highlightColor,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35,
+      });
+      const wireMesh = new THREE.Mesh(wireGeometry, wireMaterial);
+      scene.add(wireMesh);
 
-    // 4. Ultra-Crisp Official Logo Canvas Sprite
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext("2d");
+      // Center Icon Badge Sprite
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
 
-    // Default frosted circular plate
-    if (ctx) {
-      ctx.clearRect(0, 0, 512, 512);
-
-      // Gradient plate background
-      const grad = ctx.createRadialGradient(256, 256, 40, 256, 256, 200);
-      grad.addColorStop(0, "rgba(15, 23, 42, 0.96)");
-      grad.addColorStop(1, "rgba(7, 11, 22, 0.92)");
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(256, 256, 185, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Glowing rim
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 10;
-      ctx.shadowColor = accentColor;
-      ctx.shadowBlur = 18;
-      ctx.stroke();
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-
-    const spriteMat = new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      opacity: 0.99,
-      depthTest: false,
-    });
-    const sprite = new THREE.Sprite(spriteMat);
-    sprite.scale.set(2.45, 2.45, 1);
-    scene.add(sprite);
-
-    // Load and render official SVG icon onto the 3D ball
-    const iconPath = iconName.replace(":", "/");
-    const iconUrl = `https://api.iconify.design/${iconPath}.svg`;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (ctx) {
+      const drawBasePlate = () => {
+        if (!ctx) return;
         ctx.clearRect(0, 0, 512, 512);
 
-        // Circular frosted dark plate
         const grad = ctx.createRadialGradient(256, 256, 40, 256, 256, 200);
         grad.addColorStop(0, "rgba(15, 23, 42, 0.96)");
         grad.addColorStop(1, "rgba(7, 11, 22, 0.92)");
@@ -150,198 +185,241 @@ export default function SkillIcosahedron({
         ctx.arc(256, 256, 185, 0, Math.PI * 2);
         ctx.fill();
 
-        // Glowing outer stroke
         ctx.strokeStyle = accentColor;
         ctx.lineWidth = 10;
         ctx.shadowColor = accentColor;
-        ctx.shadowBlur = 20;
+        ctx.shadowBlur = 18;
         ctx.stroke();
+      };
 
-        // Reset shadow for crisp icon draw
-        ctx.shadowBlur = 0;
+      drawBasePlate();
 
-        // Draw official logo centered with padding
-        ctx.drawImage(img, 96, 96, 320, 320);
-        texture.needsUpdate = true;
-      }
-    };
-    img.src = iconUrl;
+      texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearFilter;
+      texture.magFilter = THREE.LinearFilter;
 
-    // 5. Studio Multi-Point Lighting for 3D Polyhedral Facet Shimmer
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
-    scene.add(ambientLight);
+      spriteMat = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.99,
+        depthTest: false,
+      });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(2.45, 2.45, 1);
+      scene.add(sprite);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.0);
-    dirLight1.position.set(6, 6, 6);
-    scene.add(dirLight1);
+      // Safe Iconify Image Loader
+      const iconPath = iconName.replace(":", "/");
+      const iconUrl = `https://api.iconify.design/${iconPath}.svg`;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          if (ctx && texture) {
+            drawBasePlate();
+            ctx.shadowBlur = 0;
+            ctx.drawImage(img, 96, 96, 320, 320);
+            texture.needsUpdate = true;
+          }
+        } catch {
+          // Safe fallback
+        }
+      };
+      img.onerror = () => {
+        if (ctx && texture) {
+          drawBasePlate();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 130px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(title.slice(0, 2).toUpperCase(), 256, 260);
+          texture.needsUpdate = true;
+        }
+      };
+      img.src = iconUrl;
 
-    const dirLight2 = new THREE.DirectionalLight(highlightColor, 1.6);
-    dirLight2.position.set(-6, -6, -3);
-    scene.add(dirLight2);
+      // Studio Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+      scene.add(ambientLight);
 
-    const pointLight = new THREE.PointLight(highlightColor, 1.5, 15);
-    pointLight.position.set(0, 0, 4);
-    scene.add(pointLight);
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.0);
+      dirLight1.position.set(6, 6, 6);
+      scene.add(dirLight1);
 
-    // 6. Interactive Mouse Hover & Drag Handlers
-    const handleMouseEnter = () => {
-      isHoveredRef.current = true;
-    };
+      const dirLight2 = new THREE.DirectionalLight(highlightColor, 1.6);
+      dirLight2.position.set(-6, -6, -3);
+      scene.add(dirLight2);
 
-    const handleMouseLeave = () => {
-      isHoveredRef.current = false;
-      isDraggingRef.current = false;
-      targetRotationRef.current = { x: 0, y: 0 };
-    };
+      const pointLight = new THREE.PointLight(highlightColor, 1.5, 15);
+      pointLight.position.set(0, 0, 4);
+      scene.add(pointLight);
 
-    const handleMouseDown = (e: MouseEvent) => {
-      isDraggingRef.current = true;
-      mousePosRef.current = { x: e.clientX, y: e.clientY };
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isDraggingRef.current) {
-        const deltaX = e.clientX - mousePosRef.current.x;
-        const deltaY = e.clientY - mousePosRef.current.y;
-
-        mesh.rotation.y += deltaX * 0.022;
-        mesh.rotation.x += deltaY * 0.022;
-        wireMesh.rotation.y += deltaX * 0.022;
-        wireMesh.rotation.x += deltaY * 0.022;
-
-        velocityRef.current = {
-          x: deltaY * 0.004,
-          y: deltaX * 0.004,
-        };
-
-        mousePosRef.current = { x: e.clientX, y: e.clientY };
-      } else if (isHoveredRef.current && container) {
-        // Tilt ball towards mouse
-        const rect = container.getBoundingClientRect();
-        const normX = (e.clientX - rect.left) / rect.width - 0.5;
-        const normY = (e.clientY - rect.top) / rect.height - 0.5;
-        targetRotationRef.current = {
-          x: normY * 0.4,
-          y: normX * 0.5,
-        };
-      }
-    };
-
-    const handleMouseUp = () => {
-      isDraggingRef.current = false;
-    };
-
-    // Mobile touch interaction
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 1) {
+      // Event Listeners for Rotation
+      const handleMouseEnter = () => {
+        isHoveredRef.current = true;
+      };
+      const handleMouseLeave = () => {
+        isHoveredRef.current = false;
+        isDraggingRef.current = false;
+        targetRotationRef.current = { x: 0, y: 0 };
+      };
+      const handleMouseDown = (e: MouseEvent) => {
         isDraggingRef.current = true;
-        mousePosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      }
-    };
+        mousePosRef.current = { x: e.clientX, y: e.clientY };
+      };
+      const handleMouseMove = (e: MouseEvent) => {
+        if (isDraggingRef.current) {
+          const deltaX = e.clientX - mousePosRef.current.x;
+          const deltaY = e.clientY - mousePosRef.current.y;
+          mesh.rotation.y += deltaX * 0.022;
+          mesh.rotation.x += deltaY * 0.022;
+          wireMesh.rotation.y += deltaX * 0.022;
+          wireMesh.rotation.x += deltaY * 0.022;
+          velocityRef.current = { x: deltaY * 0.004, y: deltaX * 0.004 };
+          mousePosRef.current = { x: e.clientX, y: e.clientY };
+        } else if (isHoveredRef.current && container) {
+          const rect = container.getBoundingClientRect();
+          const normX = (e.clientX - rect.left) / rect.width - 0.5;
+          const normY = (e.clientY - rect.top) / rect.height - 0.5;
+          targetRotationRef.current = { x: normY * 0.4, y: normX * 0.5 };
+        }
+      };
+      const handleMouseUp = () => {
+        isDraggingRef.current = false;
+      };
+      const handleTouchStart = (e: TouchEvent) => {
+        if (e.touches.length === 1) {
+          isDraggingRef.current = true;
+          mousePosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      };
+      const handleTouchMove = (e: TouchEvent) => {
+        if (isDraggingRef.current && e.touches.length === 1) {
+          const deltaX = e.touches[0].clientX - mousePosRef.current.x;
+          const deltaY = e.touches[0].clientY - mousePosRef.current.y;
+          mesh.rotation.y += deltaX * 0.022;
+          mesh.rotation.x += deltaY * 0.022;
+          wireMesh.rotation.y += deltaX * 0.022;
+          wireMesh.rotation.x += deltaY * 0.022;
+          velocityRef.current = { x: deltaY * 0.004, y: deltaX * 0.004 };
+          mousePosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      };
+      const handleTouchEnd = () => {
+        isDraggingRef.current = false;
+      };
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (isDraggingRef.current && e.touches.length === 1) {
-        const deltaX = e.touches[0].clientX - mousePosRef.current.x;
-        const deltaY = e.touches[0].clientY - mousePosRef.current.y;
+      const dom = renderer.domElement;
+      dom.addEventListener("mouseenter", handleMouseEnter);
+      dom.addEventListener("mouseleave", handleMouseLeave);
+      dom.addEventListener("mousedown", handleMouseDown);
+      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mouseup", handleMouseUp);
+      dom.addEventListener("touchstart", handleTouchStart, { passive: true });
+      window.addEventListener("touchmove", handleTouchMove, { passive: true });
+      window.addEventListener("touchend", handleTouchEnd);
 
-        mesh.rotation.y += deltaX * 0.022;
-        mesh.rotation.x += deltaY * 0.022;
-        wireMesh.rotation.y += deltaX * 0.022;
-        wireMesh.rotation.x += deltaY * 0.022;
+      // Performance.now() animation timer (replaces deprecated THREE.Clock)
+      const startTime = performance.now();
 
-        velocityRef.current = {
-          x: deltaY * 0.004,
-          y: deltaX * 0.004,
-        };
+      const animate = () => {
+        animationId = requestAnimationFrame(animate);
+        const elapsed = (performance.now() - startTime) / 1000 + delayOffset;
 
-        mousePosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      }
-    };
+        const floatY = Math.sin(elapsed * 2.2) * 0.16;
+        const floatX = Math.cos(elapsed * 1.5) * 0.08;
+        const wobbleZ = Math.sin(elapsed * 1.8) * 0.06;
 
-    const handleTouchEnd = () => {
-      isDraggingRef.current = false;
-    };
+        mesh.position.set(floatX, floatY, 0);
+        mesh.rotation.z = wobbleZ;
+        wireMesh.position.set(floatX, floatY, 0);
+        wireMesh.rotation.z = wobbleZ;
+        sprite.position.set(floatX, floatY, 0);
 
-    const dom = renderer.domElement;
-    dom.addEventListener("mouseenter", handleMouseEnter);
-    dom.addEventListener("mouseleave", handleMouseLeave);
-    dom.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-    dom.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-    window.addEventListener("touchend", handleTouchEnd);
+        if (!isDraggingRef.current) {
+          const speedMultiplier = isHoveredRef.current ? 2.2 : 1.0;
+          mesh.rotation.y += (0.013 + velocityRef.current.y) * speedMultiplier;
+          mesh.rotation.x += (0.008 + velocityRef.current.x) * speedMultiplier;
 
-    // 7. Animation Loop with Dynamic Floating & Wobble Physics
-    let animationId: number;
-    let clock = new THREE.Clock();
+          if (isHoveredRef.current) {
+            mesh.rotation.x += (targetRotationRef.current.x - mesh.rotation.x) * 0.05;
+          }
 
-    const animate = () => {
-      animationId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime() + delayOffset;
+          wireMesh.rotation.y = mesh.rotation.y;
+          wireMesh.rotation.x = mesh.rotation.x;
 
-      // Dynamic floating wave and subtle wobble
-      const floatY = Math.sin(elapsed * 2.2) * 0.16;
-      const floatX = Math.cos(elapsed * 1.5) * 0.08;
-      const wobbleZ = Math.sin(elapsed * 1.8) * 0.06;
-
-      mesh.position.set(floatX, floatY, 0);
-      mesh.rotation.z = wobbleZ;
-
-      wireMesh.position.set(floatX, floatY, 0);
-      wireMesh.rotation.z = wobbleZ;
-
-      sprite.position.set(floatX, floatY, 0);
-
-      // Auto-rotation and velocity damping
-      if (!isDraggingRef.current) {
-        const speedMultiplier = isHoveredRef.current ? 2.2 : 1.0;
-        mesh.rotation.y += (0.013 + velocityRef.current.y) * speedMultiplier;
-        mesh.rotation.x += (0.008 + velocityRef.current.x) * speedMultiplier;
-
-        // Smoothly interpolate towards mouse target tilt on hover
-        if (isHoveredRef.current) {
-          mesh.rotation.x += (targetRotationRef.current.x - mesh.rotation.x) * 0.05;
+          velocityRef.current.x *= 0.94;
+          velocityRef.current.y *= 0.94;
         }
 
-        wireMesh.rotation.y = mesh.rotation.y;
-        wireMesh.rotation.x = mesh.rotation.x;
+        if (renderer) {
+          renderer.render(scene, camera);
+        }
+      };
 
-        velocityRef.current.x *= 0.94;
-        velocityRef.current.y *= 0.94;
-      }
+      animate();
 
-      renderer.render(scene, camera);
-    };
+      return () => {
+        activeWebGLCount = Math.max(0, activeWebGLCount - 1);
+        cancelAnimationFrame(animationId);
 
-    animate();
+        if (dom) {
+          dom.removeEventListener("mouseenter", handleMouseEnter);
+          dom.removeEventListener("mouseleave", handleMouseLeave);
+          dom.removeEventListener("mousedown", handleMouseDown);
+          dom.removeEventListener("touchstart", handleTouchStart);
+          dom.removeEventListener("touchmove", handleTouchMove);
+          dom.removeEventListener("touchend", handleTouchEnd);
+          dom.removeEventListener("webglcontextlost", handleContextLost);
+        }
+        window.removeEventListener("mousemove", handleMouseMove);
+        window.removeEventListener("mouseup", handleMouseUp);
 
-    // 8. Cleanup
-    return () => {
-      cancelAnimationFrame(animationId);
-      dom.removeEventListener("mouseenter", handleMouseEnter);
-      dom.removeEventListener("mouseleave", handleMouseLeave);
-      dom.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-      dom.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
+        if (resizeObserver) resizeObserver.disconnect();
+        if (geometry) geometry.dispose();
+        if (wireGeometry) wireGeometry.dispose();
+        if (material) material.dispose();
+        if (wireMaterial) wireMaterial.dispose();
+        if (texture) texture.dispose();
+        if (spriteMat) spriteMat.dispose();
 
-      resizeObserver.disconnect();
-      geometry.dispose();
-      wireGeometry.dispose();
-      material.dispose();
-      wireMaterial.dispose();
-      texture.dispose();
-      spriteMat.dispose();
-      renderer.dispose();
+        if (renderer) {
+          renderer.dispose();
+          if (container && container.contains(renderer.domElement)) {
+            container.removeChild(renderer.domElement);
+          }
+        }
+      };
+    } catch {
+      activeWebGLCount = Math.max(0, activeWebGLCount - 1);
+      setUseFallback(true);
+    }
+  }, [isVisible, title, iconName, colorHex, accentColor, delayOffset, isPriority]);
 
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, [title, iconName, colorHex, accentColor, delayOffset]);
+  if (useFallback || !isVisible) {
+    return (
+      <div
+        ref={mountRef}
+        className="relative flex h-32 w-32 xs:h-36 xs:w-36 sm:h-40 sm:w-40 items-center justify-center select-none"
+      >
+        <div
+          className="absolute inset-2 rounded-full blur-xl opacity-40 transition-opacity duration-300 group-hover:opacity-75 animate-pulse"
+          style={{ backgroundColor: colorHex }}
+        />
+        <div
+          className="absolute h-28 w-28 xs:h-32 xs:w-32 rounded-full border border-dashed animate-[spin_12s_linear_infinite]"
+          style={{ borderColor: accentColor }}
+        />
+        <div
+          className="relative flex h-24 w-24 xs:h-28 xs:w-28 items-center justify-center rounded-full border-2 bg-gradient-to-b from-slate-900/90 to-slate-950/95 shadow-xl backdrop-blur-md transition-transform duration-300 hover:scale-105"
+          style={{ borderColor: accentColor }}
+        >
+          <Icon icon={iconName} className="text-3xl xs:text-4xl transition-transform group-hover:scale-110" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

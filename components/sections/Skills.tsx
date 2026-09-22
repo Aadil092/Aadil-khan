@@ -1,33 +1,18 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
+import {
+  useSkills3DManager,
+  Skill2DFallback,
+  SkillItem,
+} from "@/components/ui/SkillsSharedCanvas";
 
-// Dynamically import 3D Icosahedron Ball component with SSR disabled
-const SkillIcosahedron = dynamic(() => import("@/components/ui/SkillIcosahedron"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
-      <div className="h-7 w-7 animate-spin rounded-full border-2 border-indigo-600 dark:border-cyan-400 border-t-transparent" />
-    </div>
-  ),
-});
-
-interface Skill {
-  title: string;
-  icon: string;
-  category: "Languages" | "Frontend" | "Backend" | "Databases & Tools";
-  level: number;
-  color: string;
-  colorHex: string;
-  accentColor: string;
-}
-
-const SKILLS_LIST: Skill[] = [
+const SKILLS_LIST: SkillItem[] = [
   // Programming Languages
   {
     title: "JavaScript",
@@ -66,7 +51,6 @@ const SKILLS_LIST: Skill[] = [
     accentColor: "#38bdf8",
   },
 
-
   // Frontend
   {
     title: "React.js",
@@ -96,7 +80,6 @@ const SKILLS_LIST: Skill[] = [
     accentColor: "#06b6d4",
   },
 
-
   // Backend
   {
     title: "Node.js",
@@ -117,7 +100,6 @@ const SKILLS_LIST: Skill[] = [
     accentColor: "#94a3b8",
   },
 
-
   // Databases & Tools
   {
     title: "MongoDB",
@@ -128,7 +110,6 @@ const SKILLS_LIST: Skill[] = [
     colorHex: "#059669",
     accentColor: "#10b981",
   },
-
   {
     title: "Git & GitHub",
     icon: "logos:github-icon",
@@ -144,14 +125,67 @@ const CATEGORIES = ["All", "Languages", "Frontend", "Backend", "Databases & Tool
 
 export default function Skills() {
   const [activeTab, setActiveTab] = useState<string>("All");
+  const [mobileIndex, setMobileIndex] = useState<number>(0);
+  const mobileCarouselRef = useRef<HTMLDivElement>(null);
 
   const filteredSkills =
     activeTab === "All"
       ? SKILLS_LIST
       : SKILLS_LIST.filter((s) => s.category === activeTab);
 
+  // Single Shared Canvas Manager (1 WebGL context for ALL cards = 0 context limit errors)
+  const { containerRef, canvasRef, registerCard, webglSupported } =
+    useSkills3DManager(SKILLS_LIST);
+
+  // Reset mobile carousel on category tab change
+  useEffect(() => {
+    setMobileIndex(0);
+    if (mobileCarouselRef.current) {
+      mobileCarouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [activeTab]);
+
+  // Track active 1-by-1 card on mobile swipe
+  const handleMobileScroll = () => {
+    if (!mobileCarouselRef.current) return;
+    const container = mobileCarouselRef.current;
+    const scrollLeft = container.scrollLeft;
+    const itemWidth = container.clientWidth * 0.85;
+    const newIndex = Math.round(scrollLeft / (itemWidth > 0 ? itemWidth : 280));
+    const clamped = Math.max(0, Math.min(newIndex, filteredSkills.length - 1));
+    if (clamped !== mobileIndex) {
+      setMobileIndex(clamped);
+    }
+  };
+
+  const scrollToCard = (index: number) => {
+    if (!mobileCarouselRef.current) return;
+    const container = mobileCarouselRef.current;
+    const cards = container.querySelectorAll<HTMLElement>("[data-mobile-card]");
+    if (cards[index]) {
+      cards[index].scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+      setMobileIndex(index);
+    }
+  };
+
+  const handlePrev = () => {
+    if (mobileIndex > 0) {
+      scrollToCard(mobileIndex - 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (mobileIndex < filteredSkills.length - 1) {
+      scrollToCard(mobileIndex + 1);
+    }
+  };
+
   return (
-    <Section id="skills" className="relative py-16 sm:py-20 lg:py-24">
+    <Section id="skills" className="relative py-16 sm:py-20 lg:py-24 overflow-hidden">
       <Container>
         {/* Section Header */}
         <div className="text-center">
@@ -179,8 +213,8 @@ export default function Skills() {
               type="button"
               onClick={() => setActiveTab(tab)}
               className={`rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${activeTab === tab
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 scale-105 dark:bg-gradient-to-r dark:from-indigo-500 dark:to-cyan-500"
-                : "border border-slate-200 dark:border-slate-800 "
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 scale-105 dark:bg-gradient-to-r dark:from-indigo-500 dark:to-cyan-500"
+                  : "border border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700 text-slate-600 dark:text-slate-400"
                 }`}
             >
               {tab}
@@ -188,55 +222,164 @@ export default function Skills() {
           ))}
         </div>
 
-        {/* 3D Icosahedron Balls Clean Grid */}
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
-          {filteredSkills.map((skill, index) => (
-            <motion.div
-              key={skill.title}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: index * 0.03 }}
-              className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400 hover:shadow-lg dark:border-slate-800/80 dark:hover:border-cyan-400/50"
+        {/* Main 3D Container Wrapper with Unified Single Canvas */}
+        <div ref={containerRef} className="relative mt-8 sm:mt-12 w-full">
+          {/* Unified Single WebGL Canvas (1 context for all cards = 0 context loss, 3D on all cards) */}
+          {webglSupported && (
+            <canvas
+              ref={canvasRef}
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+            />
+          )}
+
+          {/* ======================================================== */}
+          {/* MOBILE VIEW: 1-BY-1 SMOOTH SCROLLING 3D SKILLS CAROUSEL */}
+          {/* ======================================================== */}
+          <div className="block sm:hidden">
+            {/* Top Status & Navigation Controls */}
+            <div className="mb-4 flex items-center justify-between px-2">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span className="inline-flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                <span>
+                  {String(mobileIndex + 1).padStart(2, "0")} / {String(filteredSkills.length).padStart(2, "0")}
+                </span>
+                <span className="text-slate-400 dark:text-slate-600">•</span>
+                <span className="text-indigo-600 dark:text-cyan-400 font-bold">
+                  {filteredSkills[mobileIndex]?.category}
+                </span>
+              </div>
+
+              {/* Prev / Next Buttons */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  disabled={mobileIndex === 0}
+                  aria-label="Previous skill"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 transition-all shadow-xs cursor-pointer"
+                >
+                  <FaChevronLeft className="text-xs" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  disabled={mobileIndex === filteredSkills.length - 1}
+                  aria-label="Next skill"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 transition-all shadow-xs cursor-pointer"
+                >
+                  <FaChevronRight className="text-xs" />
+                </button>
+              </div>
+            </div>
+
+            {/* 1-by-1 Horizontal Snap Carousel */}
+            <div
+              ref={mobileCarouselRef}
+              onScroll={handleMobileScroll}
+              className="flex w-full snap-x snap-mandatory overflow-x-auto pb-4 pt-1 no-scrollbar gap-4 px-[7vw]"
+              style={{
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
+                WebkitOverflowScrolling: "touch",
+              }}
             >
-              {/* 3D Three.js Icosahedron Ball */}
-              <div className="relative flex h-32 w-32 xs:h-36 xs:w-36 sm:h-40 sm:w-40 items-center justify-center">
-                <SkillIcosahedron
-                  title={skill.title}
-                  iconName={skill.icon}
-                  colorHex={skill.colorHex}
-                  accentColor={skill.accentColor}
+              {filteredSkills.map((skill, index) => {
+                const isActive = index === mobileIndex;
+                return (
+                  <div
+                    key={`mobile-${skill.title}`}
+                    data-mobile-card={index}
+                    className={`w-[86vw] max-w-[320px] shrink-0 snap-center rounded-3xl border p-5 shadow-lg backdrop-blur-xl transition-all duration-300 ${isActive
+                        ? "border-indigo-500/60 bg-gradient-to-b from-white/95 to-slate-50/90 dark:from-slate-900/95 dark:to-[#030712]/95 shadow-indigo-500/10 scale-[1.02]"
+                        : "border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-slate-900/40 opacity-70 scale-95"
+                      }`}
+                  >
+                    {/* 3D Ball Mount Target Placeholder */}
+                    <div
+                      ref={(el) => registerCard(skill.title, el)}
+                      className="relative flex h-36 w-full items-center justify-center cursor-grab active:cursor-grabbing select-none"
+                    >
+                      {!webglSupported && <Skill2DFallback skill={skill} />}
+                    </div>
+
+                    {/* Skill Info */}
+                    <div className="mt-4 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <Icon icon={skill.icon} className="text-2xl" />
+                        <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                          {skill.title}
+                        </h3>
+                      </div>
+
+                      <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <span>{skill.category}</span>
+                      </div>
+
+                      {/* Drag / Swipe Badge Hint */}
+                      <div className="mt-3 flex items-center justify-center">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-50/80 dark:bg-indigo-950/40 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-600 dark:text-cyan-400">
+                          <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-ping" />
+                          Swipe or drag 3D ball
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Mobile Pagination Dots */}
+            <div className="mt-3 flex items-center justify-center gap-1.5">
+              {filteredSkills.map((skill, idx) => (
+                <button
+                  key={`dot-${skill.title}`}
+                  type="button"
+                  onClick={() => scrollToCard(idx)}
+                  aria-label={`Go to ${skill.title}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === mobileIndex
+                      ? "w-6 bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 shadow-xs"
+                      : "w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600"
+                    }`}
                 />
-              </div>
+              ))}
+            </div>
+          </div>
 
-              {/* Skill Info */}
-              <div className="mt-3 w-full text-center">
-                <div className="flex items-center justify-center gap-2">
-                  <Icon icon={skill.icon} className="text-xl sm:text-2xl" />
-                  <h3 className="text-sm sm:text-base font-bold transition-colors">
-                    {skill.title}
-                  </h3>
+          {/* ======================================================== */}
+          {/* TABLET & DESKTOP VIEW: CLEAN RESPONSIVE MULTI-COLUMN GRID */}
+          {/* ======================================================== */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+            {filteredSkills.map((skill, index) => (
+              <motion.div
+                key={`desktop-${skill.title}`}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.03 }}
+                className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400 hover:shadow-lg dark:border-slate-800/80 dark:hover:border-cyan-400/50"
+              >
+                {/* 3D Ball Mount Target Placeholder */}
+                <div
+                  ref={(el) => registerCard(skill.title, el)}
+                  className="relative flex h-32 w-32 xs:h-36 xs:w-36 sm:h-40 sm:w-40 items-center justify-center cursor-grab active:cursor-grabbing select-none"
+                >
+                  {!webglSupported && <Skill2DFallback skill={skill} />}
                 </div>
 
-                <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  <span>{skill.category}</span>
-                  <span>•</span>
-                  {/* <span className="font-bold text-indigo-600 dark:text-cyan-400">{skill.level}%</span> */}
-                </div>
+                {/* Skill Info */}
+                <div className="mt-3 w-full text-center">
+                  <div className="flex items-center justify-center gap-2">
+                    <Icon icon={skill.icon} className="text-xl sm:text-2xl" />
+                    <h3 className="text-sm sm:text-base font-bold ">{skill.title}</h3>
+                  </div>
 
-                {/* Level Progress Bar */}
-                {/* <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${skill.level}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, delay: 0.15 + index * 0.03 }}
-                    className={`h-full rounded-full bg-gradient-to-r ${skill.color}`}
-                  />
-                </div> */}
-              </div>
-            </motion.div>
-          ))}
+                  <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-xs font-semibold">
+                    <span>{skill.category}</span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </Container>
     </Section>
